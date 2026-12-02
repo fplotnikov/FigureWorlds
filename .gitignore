@@ -21,3 +21,6 @@ build/
 # Dev screenshots
 /screenshots/
 /screenshots-*/
+
+# Archives and .ipa files (large, made by Xcode)
+/appstore/build/
