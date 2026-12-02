@@ -178,8 +178,9 @@ if that is a pair of headphones, the Simulator plays there.
 - Archive: open `FigureWorlds-Xcode/FigureWorlds.xcodeproj`, choose Any iOS Device, Product > Archive, then
   Distribute App > App Store Connect in the Organizer. The archive and .ipa from the 1.0 prep are in
   `appstore/build/` (not in git).
-- App Store screenshots: `appstore/screenshots/iphone` (6.9", 1320×2868) and `appstore/screenshots/ipad`
-  (13", 2064×2752).
+- App Store screenshots: `appstore/screenshots/iphone-6.3` (iPhone with Dynamic Island, medium display,
+  1206×2622; this is the size App Store Connect asks for), `appstore/screenshots/iphone` (6.9", 1320×2868)
+  and `appstore/screenshots/ipad` (13", 2064×2752).
 - No tracking and no data collected (`Resources/PrivacyInfo.xcprivacy`). `ITSAppUsesNonExemptEncryption` is NO.
   The privacy and support pages are https://fplotnikov.github.io/figureshelf-web/figureworlds/privacy.html and
   …/support.html. The app itself shows no links.
