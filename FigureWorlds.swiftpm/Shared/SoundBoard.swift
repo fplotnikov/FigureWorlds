@@ -26,7 +26,7 @@ final class SoundBoard {
                         "train", "sub", "tractor", "bus", "forklift", "cable", "rover", "airship"].map { "run_" + $0 }
         let servos = ["dance", "jump", "run", "wave", "spin"].map { "anim_" + $0 }
         let dinos = ["dance", "jump", "run", "wave", "fly"].map { "dino_" + $0 }
-        let places = ["village", "pond", "snow", "workshop", "carnival"].map { "dance_" + $0 }   // Figure Worlds
+        let places = ["village", "pond", "snow", "workshop", "carnival", "prehistoric"].map { "dance_" + $0 }   // Figure Worlds
         let seas = ["jump", "run", "wave"].map { "sea_" + $0 }            // Figure Shelf models/new10dino/make_sea_sounds.py
         for name in ["dance", "jump", "run", "spin", "wave", "pop"] + vehicles + servos + dinos + places + seas {
             guard let url = Bundle.main.url(forResource: "sfx_" + name, withExtension: "m4a"),

@@ -399,6 +399,7 @@ extension Village {
     func updateAmbient(_ dt: Float, near: SIMD3<Float>) {
         ambientTime += dt
         let t = ambientTime
+        updateSmoke(t)
         if let flies = ambient["butterflies"], let homes = ambient["butterflyHomes"] {
             for (i, b) in flies.enumerated() {
                 let home = homes[i % homes.count].position

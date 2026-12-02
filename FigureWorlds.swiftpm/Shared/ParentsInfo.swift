@@ -4,9 +4,9 @@ import SafariServices
 // MARK: - Links (change these when the real pages are online)
 
 /// Privacy policy shown to parents (also entered in App Store Connect).
-let PRIVACY_URL = URL(string: "https://fplotnikov.github.io/figureshelf-web/privacy.html")!
+let PRIVACY_URL = URL(string: "https://fplotnikov.github.io/figureshelf-web/figureworlds/privacy.html")!
 /// Support / contact page (also entered in App Store Connect).
-let SUPPORT_URL = URL(string: "https://fplotnikov.github.io/figureshelf-web/support.html")!
+let SUPPORT_URL = URL(string: "https://fplotnikov.github.io/figureshelf-web/figureworlds/support.html")!
 
 // MARK: - The quiet "i" button: press and hold 3 seconds
 
