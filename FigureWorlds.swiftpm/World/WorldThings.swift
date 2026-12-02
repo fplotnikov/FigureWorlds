@@ -5,7 +5,7 @@ import UIKit
 
 /// The places he can go. All are open from the start; the map button jumps to any of them.
 enum SceneKind: String, CaseIterable, Identifiable {
-    case village, pond, snow, workshop, carnival
+    case village, pond, snow, workshop, carnival, prehistoric
     var id: String { rawValue }
 
     /// The picture on the map button (no text to read).
@@ -16,6 +16,7 @@ enum SceneKind: String, CaseIterable, Identifiable {
         case .snow: "⛄"
         case .workshop: "🤖"
         case .carnival: "🎠"
+        case .prehistoric: "🌋"
         }
     }
 
@@ -26,6 +27,7 @@ enum SceneKind: String, CaseIterable, Identifiable {
         case .snow: "Snowy Hill"
         case .workshop: "Robot Workshop"
         case .carnival: "Night Carnival"
+        case .prehistoric: "Dino Valley"
         }
     }
 
@@ -36,6 +38,7 @@ enum SceneKind: String, CaseIterable, Identifiable {
         case .snow: 0xDCEAF6
         case .workshop: 0xFFE3C4
         case .carnival: 0x2B3263
+        case .prehistoric: 0xF6DDBE
         }
     }
 

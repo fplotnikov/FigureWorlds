@@ -14,6 +14,8 @@ final class Village {
     var ambient: [String: [Entity]] = [:]
     var ambientTime: Float = 0
     var obstacles: [Obstacle] = []
+    /// Forest Pond: the water's obstacle. Sea figures (Mosasaur, Megalodon...) may swim in.
+    var pondWater: Int?
     var props: [Prop] = []
     var interactives: [Interactive] = []
     var houses: [House] = []
@@ -51,6 +53,8 @@ final class Village {
             buildWorkshop()
         case .carnival:
             buildCarnival()
+        case .prehistoric:
+            buildPrehistoric()
         }
     }
 
@@ -58,6 +62,11 @@ final class Village {
 
     func tapTarget(for entity: Entity) -> TapTarget? {
         tapTargets[ObjectIdentifier(entity)]
+    }
+
+    /// Lets a swimming figure into the pond (and keeps everyone else on the shore).
+    func letSwimmerIn(_ swimmer: Bool) {
+        if let i = pondWater { setObstacle(i, enabled: !swimmer) }
     }
 
     func setObstacle(_ index: Int, enabled: Bool) {
@@ -178,10 +187,10 @@ final class Village {
         return obstacles.count - 1
     }
 
-    func path(from a: SIMD2<Float>, to b: SIMD2<Float>, width: Float = 1.4) {
+    func path(from a: SIMD2<Float>, to b: SIMD2<Float>, width: Float = 1.4, color: UInt32 = 0xEADFCB) {
         let mid = (a + b) / 2
         let d = b - a
-        let e = box([width, 0.02, simd_length(d)], 0xEADFCB, at: [mid.x, 0.011, mid.y], corner: 0.005, in: root)
+        let e = box([width, 0.02, simd_length(d)], color, at: [mid.x, 0.011, mid.y], corner: 0.005, in: root)
         e.orientation = rotY(atan2(d.x, d.y))
     }
 
@@ -195,6 +204,7 @@ final class Village {
         case .workshop: groundHex = 0xBCC3CC
         case .carnival: groundHex = 0x5F9461
         case .village: groundHex = 0x9BD77A
+        case .prehistoric: groundHex = 0xC4A97E
         }
         let grass = ModelEntity(mesh: .generateCylinder(height: 1, radius: 45), materials: [Self.mat(groundHex)])
         grass.position = [0, -0.5, 0]
@@ -208,11 +218,14 @@ final class Village {
             (-42, 10, 18, 0x8CCB6E), (22, 39, 17, 0x86C766), (-14, 42, 14, 0x93D277), (42, 16, 14, 0x8CCB6E)
         ]
         for (x, z, r, hex) in hills {
+            // Dino Valley: keep the view north open for the volcano.
+            if scene == .prehistoric && z < -30 { continue }
             let shade: UInt32
             switch scene {
             case .snow: shade = hex == 0x86C766 ? 0xD9E4EF : 0xE8F0F8
             case .workshop: shade = hex == 0x86C766 ? 0xC9B49A : 0xD8C4A8
             case .carnival: shade = hex == 0x86C766 ? 0x34505A : 0x3E5C62
+            case .prehistoric: shade = hex == 0x86C766 ? 0x9C8468 : 0xAE9676
             default: shade = hex
             }
             sphere(r, shade, at: [x, -r * 0.55, z], in: root)

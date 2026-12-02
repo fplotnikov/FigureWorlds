@@ -1,0 +1,61 @@
+# Regular Xcode project for App Store builds. It uses the same Swift files and resources as
+# ../FigureWorlds.swiftpm (keep working there; regenerate with `xcodegen` after adding files).
+# The .swiftpm playground stamps the wrong SDK for App Store uploads, so release from here.
+name: FigureWorlds
+options:
+  deploymentTarget:
+    iOS: "18.0"
+settings:
+  base:
+    DEVELOPMENT_TEAM: B6LBNVRNQ4
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: "5.0"
+targets:
+  FigureWorlds:
+    type: application
+    platform: iOS
+    sources:
+      - path: ../FigureWorlds.swiftpm/FigureWorldsApp.swift
+        group: Code
+      - path: ../FigureWorlds.swiftpm/Shared
+        group: Code
+      - path: ../FigureWorlds.swiftpm/World
+        group: Code
+      - path: ../FigureWorlds.swiftpm/Assets.xcassets
+        group: Assets
+      - path: ../FigureWorlds.swiftpm/Resources
+        group: Assets
+        buildPhase: resources
+      - path: Extra.xcassets
+        group: Assets
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: Figure Worlds
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.entertainment
+        ITSAppUsesNonExemptEncryption: false
+        LSRequiresIPhoneOS: true
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: true
+        UISupportedInterfaceOrientations~iphone:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    settings:
+      base:
+        PRODUCT_NAME: Figure Worlds
+        PRODUCT_BUNDLE_IDENTIFIER: app.figureshelf.FigureWorlds
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        ENABLE_PREVIEWS: NO

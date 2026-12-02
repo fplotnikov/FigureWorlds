@@ -1,4 +1,4 @@
-# Figure Worlds (prototype 0.1)
+# Figure Worlds 1.0
 
 The second toy after Figure Shelf. His Figure Shelf animal walks around a small 3D village
 with a friend animal. Everything is open from the start: no missions, no locks, no scores,
@@ -18,8 +18,8 @@ Design doc: https://claude.ai/artifact/NAFhLifw7Bw6omjye7hXfU
 
 ## The map
 
-The map button (top left) opens five big picture buttons: the Cozy Village 🏡, Forest Pond 🦆,
-Snowy Hill ⛄, Robot Workshop 🤖 and Night Carnival 🎠. Tap one to go there; tap outside to close. All of them are open from the start. Each
+The map button (top left) opens six big picture buttons: the Cozy Village 🏡, Forest Pond 🦆,
+Snowy Hill ⛄, Robot Workshop 🤖, Night Carnival 🎠 and Dino Valley 🌋. Tap one to go there; tap outside to close. All of them are open from the start. Each
 place remembers where its toys were left, and the app opens in the last place he visited.
 
 ## Forest Pond
@@ -70,6 +70,17 @@ would hide the animal, and it never goes outside the fence.
 | Popcorn cart | Tap: the popcorn pops |
 | Also | Striped tents, lamps that start lit, balls to kick, stars and a moon in the sky |
 
+## Dino Valley
+
+| Thing | What happens |
+|---|---|
+| Caves | Three open caves to walk into. No doors. Inside, the roof fades away and glowing crystals light a sandy floor |
+| Triceratops | A friendly Triceratops wanders slowly round the valley and steps out of the way |
+| Volcano | Far away behind the fence, with a warm orange glow and a slow, soft smoke plume. Scenery only: it never erupts |
+| Also | Rocky ground, boulders, palm trees, ferns and bushes; boulders and palms block the way like trees elsewhere |
+
+All of it is built from simple shapes in code (`World/Village+Prehistoric.swift`), so the place adds almost nothing to the app size.
+
 ## How to play
 
 - **Tap the ground** to walk there. Tap far away and the animal walks a bit faster.
@@ -89,8 +100,17 @@ would hide the animal, and it never goes outside the fence.
   The chooser also has all of Fedir's creatures, robots and animatronics (18 of each, Nov 22, 2026),
   the same as Figure Shelf: the first ten of each were copied in alongside the new ones. That is
   their `.usdz`, `_clips.json`, `_skin_*.jpg` and `_thumb.png` files, the robots' `_vehicle.usdz`
-  and the vehicle and servo sounds. Resources are now about 307 MB. The dinosaurs are not in
-  Figure Worlds yet. Fedir's second set of
+  and the vehicle and servo sounds. Resources are now about 307 MB. The 22 dinosaurs are in too
+  (Nov 27, 2026, about 63 MB, 24 in all): the 12 earlier ones, Kentrosaurus and Microraptor, plus Styracosaurus, Iguanodon, Carnotaurus,
+  Therizinosaurus, Gallimimus and Dilophosaurus, and the sea species Mosasaur, Elasmosaurus,
+  Ichthyosaur and Megalodon. They reuse Figure Shelf's models, rigs and clips; no Meshy credits.
+  - **Sea species on land:** they glide just above the ground, playing their swim loop.
+  - **Water sounds:** splashes and swishes (`sfx_sea_*`) instead of footsteps and rawrs.
+  - **At the Forest Pond:** when the player's figure is a sea species, the pond stops blocking the
+    way (`Village.letSwimmerIn`), so tapping the water sends it swimming in. Tapping the land
+    brings it back.
+  - **No new limits:** nothing is gated and every tap still goes somewhere.
+  - **Screenshots:** `screenshots-prehistoric/` (not committed). Fedir's second set of
   creatures (Pleatbill, Coilusk, Siftrunk, Spindlecrab, Ripplemantis, Tuftwhale, Knotcko and
   Cupspinner, Nov 22, 2026) was added the same way: its `.usdz`, `_clips.json`, `_skin_*.jpg` and
   `_thumb.png` files are in `Resources/`. Screenshots are in `screenshots-creatures-2/`.
@@ -126,6 +146,7 @@ Each place has its own little dance tune (4 s, the length of the dance, so **Aga
 | Snowy Hill | music-box waltz with sleigh bells |
 | Robot Workshop | friendly robot arpeggio on a soft synth, wood-block clanks and beep-boops |
 | Night Carnival | calliope waltz (oom-pah-pah) with a glockenspiel sparkle |
+| Dino Valley | Figure Shelf's dinosaur dance tune (`sfx_dance_prehistoric.m4a`, a copy of `sfx_dance_dino.m4a`) |
 
 They are original, synthesised by `tools/make_dance_music.py` (no samples), quiet like the other
 sounds, and only play when the dance is tapped (the friend copying the dance plays it too). The
@@ -145,6 +166,23 @@ if that is a pair of headphones, the Simulator plays there.
   with Figma's image generator). A copy is in `icon/AppIcon-1024.png`; the earlier in-game icon is `icon/AppIcon-1024-old.png`.
 - `FigureWorlds.swiftpm/Resources/`: the 30 animals from Figure Shelf (models, clips, color textures, pattern position maps, chooser pictures)
   and the action sounds.
+
+## App Store release (1.0)
+
+- Branch `release-1.0`. Version 1.0, build 1, bundle ID `app.figureshelf.FigureWorlds`, team B6LBNVRNQ4,
+  category Entertainment, iPhone and iPad.
+- `FigureWorlds-Xcode/` is an ordinary Xcode project made with [xcodegen](https://github.com/yonaskolb/XcodeGen)
+  from `project.yml`. It uses the code and resources in `FigureWorlds.swiftpm` directly. Use it for archives,
+  because the app playground stamps an SDK that App Store Connect refuses. If you add a file, run
+  `xcodegen generate` in that folder.
+- Archive: open `FigureWorlds-Xcode/FigureWorlds.xcodeproj`, choose Any iOS Device, Product > Archive, then
+  Distribute App > App Store Connect in the Organizer. The archive and .ipa from the 1.0 prep are in
+  `appstore/build/` (not in git).
+- App Store screenshots: `appstore/screenshots/iphone` (6.9", 1320×2868) and `appstore/screenshots/ipad`
+  (13", 2064×2752).
+- No tracking and no data collected (`Resources/PrivacyInfo.xcprivacy`). `ITSAppUsesNonExemptEncryption` is NO.
+  The privacy and support pages are https://fplotnikov.github.io/figureshelf-web/figureworlds/privacy.html and
+  …/support.html. The app itself shows no links.
 
 ## How to run it
 

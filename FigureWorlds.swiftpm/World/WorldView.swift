@@ -66,6 +66,9 @@ struct WorldView: UIViewRepresentable {
 final class WorldCoordinator: NSObject {
     private var village: Village
     private var world: AnchorEntity?
+    /// Dino Valley: a friendly Triceratops that wanders about on its own (not the player's friend).
+    private var wanderer: Walker?
+    private var wanderPause: Float = 2
     private let me: Walker
     private let friend: Walker
     private let camera = PerspectiveCamera()
@@ -150,6 +153,7 @@ final class WorldCoordinator: NSObject {
         friend = Walker(look: friendLook, at: v.start + SIMD2<Float>(1.4, 0.7), yaw: .pi)
         lastLook = look
         lastFriendLook = friendLook
+        v.letSwimmerIn(look.animal.isSwimmer)
         lastRequestID = initialRequestID
         self.controls = controls
         super.init()
@@ -169,6 +173,7 @@ final class WorldCoordinator: NSObject {
         world.addChild(village.root)
         world.addChild(me.entity)
         world.addChild(friend.entity)
+        setUpWanderer()
 
         camera.camera.fieldOfViewInDegrees = 55
         camera.camera.near = 0.3   // a pole or bulb right at the lens is cut away, not a big blob
@@ -239,6 +244,7 @@ final class WorldCoordinator: NSObject {
 
     func apply(look: Look, friendLook: Look, request: ActionRequest?, keepGoing: Bool) {
         if look != lastLook {
+            village.letSwimmerIn(look.animal.isSwimmer)   // sea figures may swim into the pond
             me.rig.setLook(look)
             lastLook = look
             sparkleMe = true
@@ -273,6 +279,7 @@ final class WorldCoordinator: NSObject {
         let together = friend.level == me.level && !friend.isBusy && !friend.isRiding
         me.update(dt, village: village, avoid: together && !me.isRiding ? friend.ground : nil)
         friend.update(dt, village: village, avoid: friend.level == me.level ? me.ground : nil)
+        updateWanderer(dt)
         updateProps(dt)
         push(by: me)
         push(by: friend)
@@ -1356,6 +1363,41 @@ final class WorldCoordinator: NSObject {
     }
 
     /// A good place for the friend to stand: free ground, not touching the animal, not blocking the view.
+    // MARK: - Dino Valley's wandering Triceratops
+
+    /// Only in Dino Valley: a gentle Triceratops that strolls from spot to spot and stops to look
+    /// around. It never gets in the way: it keeps clear of the animal and is not tappable.
+    private func setUpWanderer() {
+        wanderer?.entity.removeFromParent()
+        wanderer = nil
+        guard village.scene == .prehistoric, let world else { return }
+        var look = Look()
+        look.animal = .triceratops
+        let w = Walker(look: look, at: SIMD2<Float>(-6, -2.5), yaw: 0.8)
+        w.walkSpeed = 0.9
+        world.addChild(w.entity)
+        wanderer = w
+        wanderPause = 3
+    }
+
+    private func updateWanderer(_ dt: Float) {
+        guard let w = wanderer else { return }
+        w.update(dt, village: village, avoid: me.ground)
+        if w.isWalking || w.isBusy { return }
+        wanderPause -= dt
+        guard wanderPause <= 0 else { return }
+        wanderPause = 4 + Float.random(in: 0...4)
+        // A new spot a few metres away, inside the fence, free, and not too close to the animal.
+        for _ in 0..<8 {
+            let a = Float.random(in: 0..<(2 * .pi))
+            let p = village.clampToWorld(w.ground + SIMD2<Float>(cos(a), sin(a)) * Float.random(in: 2.5...5))
+            if simd_length(p) < 14.5, village.isFree(p, level: 0), simd_distance(p, me.ground) > 2.5 {
+                w.walk(to: p)
+                return
+            }
+        }
+    }
+
     private func friendSpotOK(_ p: SIMD2<Float>, level: Int) -> Bool {
         village.isFree(p, level: level)
             && simd_distance(p, me.ground) > 1.3
@@ -1501,7 +1543,9 @@ final class WorldCoordinator: NSObject {
         village.root.removeFromParent()
         let v = Village(scene: place)
         village = v
+        v.letSwimmerIn(lastLook.animal.isSwimmer)
         world.addChild(v.root)
+        setUpWanderer()
         me.reset(at: v.start, yaw: .pi)
         friend.reset(at: v.start + SIMD2<Float>(1.4, 0.7), yaw: .pi)
         me.ignoreProp = nil
