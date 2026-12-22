@@ -202,6 +202,15 @@ on the Mac with Stable Audio 3 (Stability AI Community License: free under $1M a
 use needs registration at https://stability.ai/community-license). Scripts: `tools/stable-audio/`; these are
 copies for reference; run them from `audio-samples/tools/` next to this repo, where the model and takes are.
 
+### Spoken names
+
+Picking a figure says its name in a calm voice (`name_<rawValue>.m4a`, 108 files, peaks at -13 dBFS or lower;
+`SoundBoard.sayName`). Tapping the same figure again repeats it. The speaker button, the silent switch and
+the small wave button next to the tick in the figure chooser turn it off, and it stays quiet while
+VoiceOver is on. The voice is "Heart" (`af_heart`) from Kokoro-82M (Apache 2.0), run on the Mac:
+`models/names/generate_heart.py` in the FigureShelf repo. Some dinosaur names have a hand-written pronunciation there.
+A new figure needs its own `name_<rawValue>.m4a`; without it, no name is said.
+
 In the Simulator, sounds go to the Mac's current sound output (System Settings > Sound > Output);
 if that is a pair of headphones, the Simulator plays there.
 

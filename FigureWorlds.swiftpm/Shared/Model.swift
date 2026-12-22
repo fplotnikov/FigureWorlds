@@ -653,7 +653,11 @@ final class ShelfState: ObservableObject {
 
     var canUndo: Bool { !history.isEmpty }
 
-    func choose(animal: Animal) { change(sound: .plop) { $0.animal = animal } }
+    /// Picking a figure says its name; tapping the same one again says it again.
+    func choose(animal: Animal) {
+        change(sound: .plop) { $0.animal = animal }
+        SoundBoard.shared.sayName(of: animal)
+    }
     func choose(skin: Skin) { change(sound: .wisp) { $0.skin = skin } }
     func choose(pattern: Pattern) { change(sound: .wisp) { $0.pattern = pattern } }
     /// Tapping a worn item again takes it off.

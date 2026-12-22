@@ -252,6 +252,7 @@ struct CharacterSheet: View {
                     .padding(.vertical, 3)
                     .padding(.horizontal, 2)
                 }
+                NamesButton()
                 Button { dismiss() } label: {
                     Image(systemName: "checkmark")
                         .font(.title3.weight(.bold))
@@ -322,4 +323,28 @@ private struct FriendTile<Content: View>: View {
     @ViewBuilder let content: (Animal) -> Content
 
     var body: some View { content(state.look.animal) }
+}
+
+// MARK: - Spoken names on / off
+
+/// In the figure chooser: whether a calm voice says a figure's name when it is picked.
+/// The speaker button turns it off too, with all other sounds.
+struct NamesButton: View {
+    @AppStorage(SoundBoard.namesKey) private var sayNames = true
+
+    var body: some View {
+        Button {
+            sayNames.toggle()
+            if !sayNames { SoundBoard.shared.hushName() }
+            SoundBoard.shared.ui(.tick)
+        } label: {
+            Image(systemName: sayNames ? "waveform" : "waveform.slash")
+                .font(.title3.weight(.semibold))
+                .frame(width: 52, height: 52)
+                .background(Circle().fill(Palette.tile))
+                .foregroundStyle(sayNames ? Palette.ink : Palette.inkDisabled)
+        }
+        .buttonStyle(SoftPressStyle())
+        .accessibilityLabel(sayNames ? "Spoken names on" : "Spoken names off")
+    }
 }
