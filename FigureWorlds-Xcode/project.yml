@@ -53,8 +53,8 @@ targets:
       base:
         PRODUCT_NAME: Figure Worlds
         PRODUCT_BUNDLE_IDENTIFIER: app.figureshelf.FigureWorlds
-        MARKETING_VERSION: "1.0"
-        CURRENT_PROJECT_VERSION: "1"
+        MARKETING_VERSION: "1.1"
+        CURRENT_PROJECT_VERSION: "2"
         TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor

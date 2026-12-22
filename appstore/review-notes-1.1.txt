@@ -1,0 +1,23 @@
+Figure Worlds 1.1: notes for App Review
+
+1. Purpose and audience
+Figure Worlds is a calm 3D play space for young children, made by a parent. The child picks an animal, dinosaur, creature or robot figure and walks it around eight small worlds with friend figures. There are no goals, no scores, no fail states, no ads and no purchases. Everything is open from the start.
+
+2. How to use it
+There is no account, login or setup. Open the app and you are in a small world.
+- Tap the ground to walk there. Tap things (balls, swings, boats, sleds, carousel, lamps) to play with them.
+- Tap a vehicle to climb on, tap the ground to drive, and tap your own figure to climb off.
+- Bottom left, the figure button opens the chooser: figures, colors, accessories, and up to four friends. Picking a figure says its name; the chooser has a switch for the voice.
+- Top left, the map button opens eight picture buttons, one for each place. The button next to it changes the sky and weather.
+- Top right, the speaker button turns all sounds off.
+
+New in 1.1: Sunny Beach, Quiet Moon, rides, sky and weather, up to four friends, a musical garden, spoken names, and new tunes and sounds.
+
+3. External services
+None. The app makes no network connections and has no analytics, advertising, payments or AI services at run time. All models, pictures and sounds are bundled in the app. The app collects no data.
+
+4. Regional differences
+None.
+
+5. Third-party material
+No real brands or characters are used. The figures were made for this app by the developer with the Meshy 3D generation tool on a paid plan. The scenery is built in code. Music and sounds were made for the app during development, some with the Stable Audio model (Stability AI Community License) and the spoken names with the open Kokoro voice model (Apache 2.0). A few soft interface sounds are used under the MIT license, and that notice is in the app bundle.
