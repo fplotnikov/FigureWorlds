@@ -197,7 +197,7 @@ have a very quiet 20 s loop that fades in over 2.5 s when he is there, also when
 These, the rain and the Sunny Beach sea are the only sounds that start without a tap. The speaker button and the silent switch stop them.
 `World/WorldSounds.swift` plays them, and the splash and duck files (`world_splash`, `world_quack`).
 
-These, all dance tunes, the moves and the hellos (`sfx_hello_<animal>`) were made
+These, all dance tunes, and the moves were made
 on the Mac with Stable Audio 3 (Stability AI Community License: free under $1M a year revenue, commercial
 use needs registration at https://stability.ai/community-license). Scripts: `tools/stable-audio/`; these are
 copies for reference; run them from `audio-samples/tools/` next to this repo, where the model and takes are.
@@ -210,6 +210,7 @@ the small wave button next to the tick in the figure chooser turn it off, and it
 VoiceOver is on. The voice is "Heart" (`af_heart`) from Kokoro-82M (Apache 2.0), run on the Mac:
 `models/names/generate_heart.py` in the FigureShelf repo. Some dinosaur names have a hand-written pronunciation there.
 A new figure needs its own `name_<rawValue>.m4a`; without it, no name is said.
+Waving says "Hello!" in the same voice (`sfx_hello_heart`), or plays a soft chime (`sfx_hello_chime`) when spoken names are off.
 
 In the Simulator, sounds go to the Mac's current sound output (System Settings > Sound > Output);
 if that is a pair of headphones, the Simulator plays there.

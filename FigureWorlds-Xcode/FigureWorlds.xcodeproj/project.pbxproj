@@ -187,6 +187,7 @@
 		1F5E57B74B994BE769F37F51 /* iguanodon_skin_natural.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 0C293E6F82F9BD3294252FE2 /* iguanodon_skin_natural.jpg */; };
 		1F6B7314F2A29D9768572400 /* lynx_skin_galaxy.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 18F51773247F353C40BB4E94 /* lynx_skin_galaxy.jpg */; };
 		1F6CEC56D3FE50080FDF66F6 /* iguanodon.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 2AC7A933EACC7779EEE52E49 /* iguanodon.usdz */; };
+		1FBEDC21586921E7F30A4D38 /* sfx_hello_chime.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 00AA39AEF063C7486A6A7D6A /* sfx_hello_chime.m4a */; };
 		203D60B776B8BA932A6108F9 /* showkangaroo_skin_snow.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 3EFBCD76562358D58D9F8A24 /* showkangaroo_skin_snow.jpg */; };
 		20560B2CBE2AA8B372EF4F25 /* bunny_skin_berry.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 528000128E585922E95AC874 /* bunny_skin_berry.jpg */; };
 		20B5774528DF90E3BBDFB104 /* microraptor_thumb.png in Resources */ = {isa = PBXBuildFile; fileRef = 110FF0642BADF5C7B9DBB5FC /* microraptor_thumb.png */; };
@@ -1222,6 +1223,7 @@
 		E40071AAA4B2E2994322D7CB /* turtle_skin_natural.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 41D3DA6AD005BAE04E6FD2C1 /* turtle_skin_natural.jpg */; };
 		E43A40029391645FC42E163D /* rhino_thumb.png in Resources */ = {isa = PBXBuildFile; fileRef = 19624FC2FA791CD4268C1B61 /* rhino_thumb.png */; };
 		E498191B9A2D7E8222B22888 /* frog_skin_mint.jpg in Resources */ = {isa = PBXBuildFile; fileRef = E5F7899F0F353AA04A61A8AF /* frog_skin_mint.jpg */; };
+		E4E0D9F16F323957F2B9B0E4 /* sfx_hello_heart.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 3941DC0255F039B065CBF187 /* sfx_hello_heart.m4a */; };
 		E4F0CF9CD435205DB3A86DFD /* mosasaurus_clips.json in Resources */ = {isa = PBXBuildFile; fileRef = 58C90A22CA015CC28ACF8528 /* mosasaurus_clips.json */; };
 		E5014E7F3E2D5E2A9918A934 /* elephant_thumb.png in Resources */ = {isa = PBXBuildFile; fileRef = 3ED6CF2738E76E769FFB4C98 /* elephant_thumb.png */; };
 		E5AEA16522B08EF5C2CE1462 /* turtle_skin_berry.jpg in Resources */ = {isa = PBXBuildFile; fileRef = AAFEDDCDE48525E62AAB83A3 /* turtle_skin_berry.jpg */; };
@@ -1370,6 +1372,7 @@
 
 /* Begin PBXFileReference section */
 		005D42C4604C8C29C8C9EE20 /* name_showkangaroo.m4a */ = {isa = PBXFileReference; path = name_showkangaroo.m4a; sourceTree = "<group>"; };
+		00AA39AEF063C7486A6A7D6A /* sfx_hello_chime.m4a */ = {isa = PBXFileReference; path = sfx_hello_chime.m4a; sourceTree = "<group>"; };
 		00BA0DD0C6B09E930A6E2799 /* megalodon_skin_galaxy.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = megalodon_skin_galaxy.jpg; sourceTree = "<group>"; };
 		00DD0F63F265F2B7D991A731 /* forklift_skin_berry.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = forklift_skin_berry.jpg; sourceTree = "<group>"; };
 		00E9B1239A4BA5F9AC40503C /* name_helicopter.m4a */ = {isa = PBXFileReference; path = name_helicopter.m4a; sourceTree = "<group>"; };
@@ -1705,6 +1708,7 @@
 		389D916EF641371ED5057BD5 /* moose_thumb.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = moose_thumb.png; sourceTree = "<group>"; };
 		38AF14947D372E26AA2C3E46 /* jet_skin_ocean.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = jet_skin_ocean.jpg; sourceTree = "<group>"; };
 		390455065DD1D7F7AA44CDC6 /* locomotive_skin_natural.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = locomotive_skin_natural.jpg; sourceTree = "<group>"; };
+		3941DC0255F039B065CBF187 /* sfx_hello_heart.m4a */ = {isa = PBXFileReference; path = sfx_hello_heart.m4a; sourceTree = "<group>"; };
 		3954D181BA4484F9B0100EEC /* gallimimus_skin_berry.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = gallimimus_skin_berry.jpg; sourceTree = "<group>"; };
 		3959E5CAEA706D9948ED5A28 /* ichthyosaurus_skin_snow.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = ichthyosaurus_skin_snow.jpg; sourceTree = "<group>"; };
 		39CBBF92A55EE950D356890B /* armadillo_thumb.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = armadillo_thumb.png; sourceTree = "<group>"; };
@@ -2886,12 +2890,14 @@
 				6BBF1660D221A95968153E6A /* sfx_hello_bee.m4a */,
 				472343286CC7B0DD2E9DB97D /* sfx_hello_bunny.m4a */,
 				A97A5DAF4870EEB785F05C2A /* sfx_hello_capybara.m4a */,
+				00AA39AEF063C7486A6A7D6A /* sfx_hello_chime.m4a */,
 				AB4E14E266FA0D25F4E8D4AD /* sfx_hello_creatures.m4a */,
 				EEF5B8D8C43ED43822238F9A /* sfx_hello_deer.m4a */,
 				148152C2E232BCD21BE905DF /* sfx_hello_elephant.m4a */,
 				844D0F943F046B1AF5B44D74 /* sfx_hello_fox.m4a */,
 				AB08AE4A04557F9912DFE2A2 /* sfx_hello_frog.m4a */,
 				4B662B347C0D0A9342B57E18 /* sfx_hello_giraffe.m4a */,
+				3941DC0255F039B065CBF187 /* sfx_hello_heart.m4a */,
 				350DD29C51D05A58DED78A71 /* sfx_hello_hippo.m4a */,
 				4AA25ED553CA17A911881E0A /* sfx_hello_horse.m4a */,
 				551C91F2E5C36D7F1BD34AC5 /* sfx_hello_kangaroo.m4a */,
@@ -5203,12 +5209,14 @@
 				96F94686C572C913BD450AF9 /* sfx_hello_bee.m4a in Resources */,
 				A04AA6236F296883E7E13A97 /* sfx_hello_bunny.m4a in Resources */,
 				8A3155EE09459BDD3F493542 /* sfx_hello_capybara.m4a in Resources */,
+				1FBEDC21586921E7F30A4D38 /* sfx_hello_chime.m4a in Resources */,
 				B9B346FDD8998F2374CFF023 /* sfx_hello_creatures.m4a in Resources */,
 				E2A3228291DBE8670748360C /* sfx_hello_deer.m4a in Resources */,
 				B703CDB5CE641495D2546DCA /* sfx_hello_elephant.m4a in Resources */,
 				F846B523C7E42BDD1D963A23 /* sfx_hello_fox.m4a in Resources */,
 				D529CAB1BFCE0D7AB9C7A3B3 /* sfx_hello_frog.m4a in Resources */,
 				605C476DB80FE64E34CD7B28 /* sfx_hello_giraffe.m4a in Resources */,
+				E4E0D9F16F323957F2B9B0E4 /* sfx_hello_heart.m4a in Resources */,
 				12582466BE61C48A760F0059 /* sfx_hello_hippo.m4a in Resources */,
 				E62E8CDCB9CE20B43C4356D4 /* sfx_hello_horse.m4a in Resources */,
 				AAA765FBF1E0F5DA9FDB2692 /* sfx_hello_kangaroo.m4a in Resources */,
