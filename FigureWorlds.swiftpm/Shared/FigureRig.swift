@@ -110,7 +110,7 @@ final class FigureRig {
         playClip(for: newAction)
         SoundBoard.shared.play(newAction, vehicle: vehicleKind, animatronic: isAnimatronic,
                                    dinosaur: isDinosaur, flyer: real?.animal == .pteranodon,
-                                   swimmer: real?.animal.isSwimmer ?? false, by: self)
+                                   swimmer: real?.animal.isSwimmer ?? false, animal: real?.animal, by: self)
     }
 
     /// Robots run as their vehicle, which takes a little longer (change, trip, change back).
@@ -170,7 +170,7 @@ final class FigureRig {
                     actionTime = 0
                     SoundBoard.shared.play(current, vehicle: vehicleKind, animatronic: isAnimatronic,
                                    dinosaur: isDinosaur, flyer: real?.animal == .pteranodon,
-                                   swimmer: real?.animal.isSwimmer ?? false, repeating: true, by: self)   // "Again" repeats the sound too
+                                   swimmer: real?.animal.isSwimmer ?? false, animal: real?.animal, repeating: true, by: self)   // "Again" repeats the sound too
                 } else {
                     action = nil
                     SoundBoard.shared.play(nil, by: self)

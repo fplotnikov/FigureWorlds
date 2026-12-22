@@ -39,6 +39,7 @@ final class SoundBoard {
     }
 
     /// Starts the sound for an action from the beginning (nil just fades out what plays).
+    /// `animal`: who waves; every animal has its own soft hello, creatures and robots share one each.
     /// `repeating`: "Again" is repeating the move, so a long dance tune keeps going.
     /// `vehicle`: robots run as a vehicle, with its own soft engine sound.
     /// `animatronic`: servo clicks (and a calliope for dance) instead of the soft sounds.
@@ -47,7 +48,7 @@ final class SoundBoard {
     /// Megalodon) gets gentle water swishes and splashes instead of the rawr and footsteps.
     func play(_ action: FigureAction?, vehicle: String? = nil, animatronic: Bool = false,
               dinosaur: Bool = false, flyer: Bool = false, swimmer: Bool = false,
-              repeating: Bool = false, by figure: AnyObject? = nil) {
+              animal: Animal? = nil, repeating: Bool = false, by figure: AnyObject? = nil) {
         guard let action else {
             // The friend finishing a copied dance must not stop the tune he is still dancing to.
             if owner == nil || figure == nil || owner === figure { fadeOutCurrent() }
@@ -65,6 +66,12 @@ final class SoundBoard {
         if action == .dance, !animatronic, !dinosaur, let theme = danceTheme, players["dance_" + theme] != nil {
             name = "dance_" + theme
         }
+        if action == .wave, !animatronic, !dinosaur, let animal {
+            for hello in ["hello_" + animal.rawValue, "hello_" + animal.group.rawValue] where helloPlayer(hello) != nil {
+                name = hello
+                break
+            }
+        }
         guard let player = players[name] else { fadeOutCurrent(); return }
         // "Again": a dance tune longer than the dance (16 s) carries on instead of starting over.
         // Only dances: a robot's vehicle run is also longer than 4 s but must restart with its move.
@@ -79,6 +86,16 @@ final class SoundBoard {
         player.setVolume(0.8, fadeDuration: 0.08)
         current = player
         owner = figure
+    }
+
+    /// The hellos are loaded the first time they are needed (there are more than 30).
+    private func helloPlayer(_ name: String) -> AVAudioPlayer? {
+        if let player = players[name] { return player }
+        guard let url = Bundle.main.url(forResource: "sfx_" + name, withExtension: "m4a"),
+              let player = try? AVAudioPlayer(contentsOf: url) else { return nil }
+        player.prepareToPlay()
+        players[name] = player
+        return player
     }
 
     /// A very quiet pop when something is chosen.
