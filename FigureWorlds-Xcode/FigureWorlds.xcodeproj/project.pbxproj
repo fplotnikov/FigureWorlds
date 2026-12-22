@@ -102,6 +102,7 @@
 		10876BC7AEA917D30508D0E0 /* bencho_latch.wav in Resources */ = {isa = PBXBuildFile; fileRef = 9E49095D0B155974CF175922 /* bencho_latch.wav */; };
 		109D798142FE876D7121D53F /* name_motorcycle.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 4BA4561EFE14F0040C56EC51 /* name_motorcycle.m4a */; };
 		10AC806A649B3FBDD0F36184 /* name_excavator.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 1B754882F19D82220BDA3A60 /* name_excavator.m4a */; };
+		10B361B9A90E2B3FF859C4B6 /* sfx_jump_moon.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 394F5E6D6E293AC30A5C7C2A /* sfx_jump_moon.m4a */; };
 		10CD737A5EACA0B9BAD5C430 /* name_pleatbill.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 3482B2E9336698E0B8B7E454 /* name_pleatbill.m4a */; };
 		10E2CE146D0274CD4EC844D8 /* mosasaurus_skin_berry.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 70475D2A3D1B7B0157E242D3 /* mosasaurus_skin_berry.jpg */; };
 		115A4BA9597B87894D4D748D /* Riding.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E70E2230A21BF3606A53405 /* Riding.swift */; };
@@ -311,6 +312,7 @@
 		369EE54A18809D35A5974B4E /* glassfin_skin_natural.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 040594DD30FD23E4D167C46B /* glassfin_skin_natural.jpg */; };
 		371196029F54A613B7E208F6 /* ripplemantis_skin_natural.jpg in Resources */ = {isa = PBXBuildFile; fileRef = A54440071C95BFDF1CF8616C /* ripplemantis_skin_natural.jpg */; };
 		3755A08471BF13E49D5461F1 /* chameleon_skin_mint.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 3D503E31A714F6FBA9854A40 /* chameleon_skin_mint.jpg */; };
+		37C3FED5A4BCAAB22D238AD3 /* Village+Moon.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A769611B095B128F501A792 /* Village+Moon.swift */; };
 		37F2429FE6183E91648D2BA6 /* spinosaurus_skin_berry.jpg in Resources */ = {isa = PBXBuildFile; fileRef = B5192727E158E87D1A2B3759 /* spinosaurus_skin_berry.jpg */; };
 		388D8E3C550F13E745964B18 /* ram.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 06AC6D24B5587C492F0DE0FD /* ram.usdz */; };
 		3932ACEEA69C2CE32AD59211 /* airship_skin_galaxy.jpg in Resources */ = {isa = PBXBuildFile; fileRef = E0E757DC576870650922EC3D /* airship_skin_galaxy.jpg */; };
@@ -1666,6 +1668,7 @@
 		389D916EF641371ED5057BD5 /* moose_thumb.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = moose_thumb.png; sourceTree = "<group>"; };
 		38AF14947D372E26AA2C3E46 /* jet_skin_ocean.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = jet_skin_ocean.jpg; sourceTree = "<group>"; };
 		390455065DD1D7F7AA44CDC6 /* locomotive_skin_natural.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = locomotive_skin_natural.jpg; sourceTree = "<group>"; };
+		394F5E6D6E293AC30A5C7C2A /* sfx_jump_moon.m4a */ = {isa = PBXFileReference; path = sfx_jump_moon.m4a; sourceTree = "<group>"; };
 		3954D181BA4484F9B0100EEC /* gallimimus_skin_berry.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = gallimimus_skin_berry.jpg; sourceTree = "<group>"; };
 		3959E5CAEA706D9948ED5A28 /* ichthyosaurus_skin_snow.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = ichthyosaurus_skin_snow.jpg; sourceTree = "<group>"; };
 		39CBBF92A55EE950D356890B /* armadillo_thumb.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = armadillo_thumb.png; sourceTree = "<group>"; };
@@ -1996,6 +1999,7 @@
 		7A20715B201506193AC37C5C /* jet_vehicle.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = jet_vehicle.usdz; sourceTree = "<group>"; };
 		7A25D8711EE67B7F9D2A041F /* rally_skin_mint.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = rally_skin_mint.jpg; sourceTree = "<group>"; };
 		7A40D36BF331CCFDB1161CAF /* bloomusk.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = bloomusk.usdz; sourceTree = "<group>"; };
+		7A769611B095B128F501A792 /* Village+Moon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Village+Moon.swift"; sourceTree = "<group>"; };
 		7A9EDE97B71AF9101705CAEE /* name_koala.m4a */ = {isa = PBXFileReference; path = name_koala.m4a; sourceTree = "<group>"; };
 		7AEE682A6BED084EF3BE8898 /* moose_skin_berry.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = moose_skin_berry.jpg; sourceTree = "<group>"; };
 		7B170EBB04863111159692D1 /* kangaroo_clips.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = kangaroo_clips.json; sourceTree = "<group>"; };
@@ -2816,6 +2820,7 @@
 				63DED2DEBBE003FBA034724E /* sfx_dino_wave.m4a */,
 				00AA39AEF063C7486A6A7D6A /* sfx_hello_chime.m4a */,
 				71825FA783DF0A56A34C5394 /* sfx_hello_hi.m4a */,
+				394F5E6D6E293AC30A5C7C2A /* sfx_jump_moon.m4a */,
 				8410D87BE410B73883489696 /* sfx_jump.m4a */,
 				44985730FC2ECB0CA8637E42 /* sfx_pop.m4a */,
 				8DED501150F2A55BAECDF871 /* sfx_run_airship.m4a */,
@@ -3999,6 +4004,7 @@
 				DF35B13DEFE9103F4C7101DC /* Village+BigHouse.swift */,
 				E021BCDEFC3DA3D57F639FA3 /* Village+Carnival.swift */,
 				B83E2FDA3F2F1E5CED08D795 /* Village+Garden.swift */,
+				7A769611B095B128F501A792 /* Village+Moon.swift */,
 				67BF9EEFEF57298CF01DD1D9 /* Village+Pond.swift */,
 				CADBEA60740352AB485DCF64 /* Village+Prehistoric.swift */,
 				379CFCED7C5184839AABB6B7 /* Village+Snow.swift */,
@@ -5101,6 +5107,7 @@
 				1FBEDC21586921E7F30A4D38 /* sfx_hello_chime.m4a in Resources */,
 				40D7400E3D30B79C291333A3 /* sfx_hello_hi.m4a in Resources */,
 				EB7BE6D3384C69F4F8FC01D7 /* sfx_jump.m4a in Resources */,
+				10B361B9A90E2B3FF859C4B6 /* sfx_jump_moon.m4a in Resources */,
 				80B22CE54E5ADDFAAFBFA1FA /* sfx_pop.m4a in Resources */,
 				515D91970423F942F08FFD75 /* sfx_run.m4a in Resources */,
 				AE5DDF184B91B01E9FA80FDC /* sfx_run_airship.m4a in Resources */,
@@ -5443,6 +5450,7 @@
 				CA078BD00C0F537FA62DD3D5 /* Village+BigHouse.swift in Sources */,
 				85F89F1527A991EFC430C389 /* Village+Carnival.swift in Sources */,
 				AACF06159688E52004CCEFB6 /* Village+Garden.swift in Sources */,
+				37C3FED5A4BCAAB22D238AD3 /* Village+Moon.swift in Sources */,
 				1CA9AE382ACC607E64931B8D /* Village+Pond.swift in Sources */,
 				B97778C39DD60566599A1503 /* Village+Prehistoric.swift in Sources */,
 				EFBF00AE4A7F70AB3C8DE6AC /* Village+Snow.swift in Sources */,

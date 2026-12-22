@@ -12,7 +12,7 @@ extension WorldCoordinator {
         m.stop()
         m.setParked(false, in: village)
         switch m.style {
-        case .car: WorldSounds.shared.file("sfx_run_car", volume: 0.3)
+        case .car: WorldSounds.shared.file(m.id == "buggy" ? "sfx_run_rover" : "sfx_run_car", volume: 0.3)
         case .train: WorldSounds.shared.file("sfx_run_train", volume: 0.3)
         case .boat: WorldSounds.shared.file("sfx_run_boat", volume: 0.3)
         case .dino: WorldSounds.shared.file("sfx_dino_wave", volume: 0.3)

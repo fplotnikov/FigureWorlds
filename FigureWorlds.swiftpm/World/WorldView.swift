@@ -628,13 +628,16 @@ final class WorldCoordinator: NSObject {
             }
             current = e.parent
         }
-        // The igloo tapped from outside: from the front, walk in through the tunnel; from behind
+        // The igloo or a cave tapped from outside: from the front, walk in through the doorway; from behind
         // or the side, go round to the doorway first.
         let p = flat(position)
         if let house = village.houses.first(where: { $0.entrance != nil && $0.contains(p, margin: 0.5) }),
            let door = house.entrance, !house.contains(me.ground) {
-            let fromFront = me.ground.x > house.center.x + house.halfX && abs(me.ground.y - house.center.y) < 1.2
-            return .ground(fromFront ? house.center + SIMD2<Float>(0.5, 0) : door, 0)
+            // (The moon base's door is wide: from anywhere, straight in.)
+            let out = simd_normalize(door - house.center), from = me.ground - house.center
+            let along = simd_dot(from, out)
+            let fromFront = along > house.halfX && simd_length(from - out * along) < 1.2
+            return .ground(fromFront || village.scene == .moon ? house.center + out * 0.5 : door, 0)
         }
         // A wall, a tree, a fence: walk toward it (upstairs if it is up there).
         return .ground(p, village.level(at: position))
@@ -644,6 +647,10 @@ final class WorldCoordinator: NSObject {
         if me.isBusy { return }
         if let mount = me.ride?.thing.mount {
             steer(mount, tap)
+            return
+        }
+        if let ride = me.ride, ride.thing.kind == .rocket, ride.thing.phase > 0 {
+            bringDown(ride.thing)
             return
         }
         if me.isRiding {
@@ -803,6 +810,10 @@ final class WorldCoordinator: NSObject {
                 let lift: Float = p.kind == .kick ? 19 * deep : 6 * deep
                 let slow = v * (-1.8 * deep)
                 p.entity.applyLinearImpulse((SIMD3<Float>(0, lift, 0) + slow) * (p.mass * dt), relativeTo: nil)
+            }
+            if village.scene == .moon, p.entity.parent === village.root, simd_length(v) > 0.08 {
+                // Everything falls slowly on the Moon.
+                p.entity.applyLinearImpulse(SIMD3<Float>(0, 7 * p.mass * dt, 0), relativeTo: nil)
             }
             let size = p.entity.scale.x
             if p.grows && p.kind == .kick && pos.y < p.radius * size + 0.08 {
@@ -996,6 +1007,8 @@ final class WorldCoordinator: NSObject {
             getOn(thing)
         case .clam, .bubbles, .fish, .crab, .sandcastle:
             useBeachThing(thing)
+        case .rocket, .bouncer, .desk, .dish:
+            useMoonThing(thing)
         case .slide:
             slideDown(thing)
         case .bed:
@@ -1225,7 +1238,7 @@ final class WorldCoordinator: NSObject {
             }
             if thing.kind == .bathtub {
                 WorldSounds.shared.play(.splash)
-            } else if thing.kind != .bench {
+            } else if thing.kind != .bench && thing.kind != .rocket {
                 WorldSounds.shared.play(.whoosh)
             }
         }
@@ -1454,6 +1467,8 @@ final class WorldCoordinator: NSObject {
                 t.parts["pivot"]?.orientation = rotX(t.value * sin(t.phase))
             case .clam, .bubbles, .fish, .crab, .sandcastle:
                 updateBeachThing(t, dt)
+            case .rocket, .bouncer, .desk, .dish:
+                updateMoonThing(t, dt)
             default:
                 break
             }
