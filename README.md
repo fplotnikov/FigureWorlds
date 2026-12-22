@@ -137,21 +137,34 @@ All of it is built from simple shapes in code (`World/Village+Prehistoric.swift`
 
 ## Dance music
 
-Each place has its own little dance tune (4 s, the length of the dance, so **Again** repeats it in time):
+Each place has its own little dance tune (4 s, the length of the dance, so **Again** repeats it in time;
+the village and Dino Valley tunes are 16 s loops that carry on while the dance repeats):
 
 | Place | Tune |
 |---|---|
-| Cozy Village | bouncy plucked tune with a soft oom-pah bass and quiet claps |
-| Forest Pond | wooden flute over a harp, two bird chirps and a water "plip" |
-| Snowy Hill | music-box waltz with sleigh bells |
-| Robot Workshop | friendly robot arpeggio on a soft synth, wood-block clanks and beep-boops |
-| Night Carnival | calliope waltz (oom-pah-pah) with a glockenspiel sparkle |
-| Dino Valley | Figure Shelf's dinosaur dance tune (`sfx_dance_prehistoric.m4a`, a copy of `sfx_dance_dino.m4a`) |
+| Cozy Village | ukulele and marimba folk tune with a warm bass (Stable Audio 3) |
+| Forest Pond | wooden flute, acoustic guitar and harp |
+| Snowy Hill | music box and celesta with soft sleigh bells |
+| Robot Workshop | soft synth and xylophone with a ticking wood block |
+| Night Carnival | soft accordion and glockenspiel with twinkling bells |
+| Dino Valley | Figure Shelf's dinosaur dance tune, tuba, marimba and hand drums (Stable Audio 3; `sfx_dance_prehistoric.m4a`, a copy of `sfx_dance_dino.m4a`) |
 
-They are original, synthesised by `tools/make_dance_music.py` (no samples), quiet like the other
-sounds, and only play when the dance is tapped (the friend copying the dance plays it too). The
-speaker button turns them off with everything else. Rebuild: `python3 tools/make_dance_music.py`.
+All six are 16 s loops made with Stable Audio 3, quiet like the other sounds, and only play when the dance is tapped (the friend copying the dance plays it too). The
+speaker button turns them off with everything else. `tools/make_dance_music.py` makes the old
+synthesised tunes and overwrites these files: restore them with git after running it.
 Copies to listen to on the Mac: `dance-music/`.
+
+## Background sounds and Stable Audio 3
+
+Forest Pond (`amb_pond.m4a`, birds and water) and Dino Valley (`amb_prehistoric.m4a`, breeze and leaves)
+have a very quiet 20 s loop that fades in over 2.5 s when he is there, also when the app opens there.
+They are the only sounds that start without a tap. The speaker button and the silent switch stop them.
+`World/WorldSounds.swift` plays them, and the splash and duck files (`world_splash`, `world_quack`).
+
+These, all dance tunes, the moves and the hellos (`sfx_hello_<animal>`) were made
+on the Mac with Stable Audio 3 (Stability AI Community License: free under $1M a year revenue, commercial
+use needs registration at https://stability.ai/community-license). Scripts: `tools/stable-audio/`; these are
+copies for reference; run them from `audio-samples/tools/` next to this repo, where the model and takes are.
 
 In the Simulator, sounds go to the Mac's current sound output (System Settings > Sound > Output);
 if that is a pair of headphones, the Simulator plays there.

@@ -9,7 +9,10 @@ final class WorldControls: ObservableObject {
     @Published var canUndoTidy = false
     /// The place on the map he is in now.
     @Published private(set) var scene: SceneKind = SceneKind.saved {
-        didSet { SoundBoard.shared.danceTheme = scene.rawValue }
+        didSet {
+            SoundBoard.shared.danceTheme = scene.rawValue
+            WorldSounds.shared.place = scene
+        }
     }
     /// Goes up by one each time a wardrobe is opened: the screen shows the outfit chooser.
     @Published var wardrobeRequest = 0
@@ -21,6 +24,7 @@ final class WorldControls: ObservableObject {
 
     init() {
         SoundBoard.shared.danceTheme = scene.rawValue
+        WorldSounds.shared.place = scene
     }
 
     func tidyUp() { handler?.tidyUp() }
