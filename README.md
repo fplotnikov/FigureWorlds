@@ -95,7 +95,7 @@ The beach is the only place where the ground is not flat (`Village.floorY(at:)`)
 ## Rides
 
 Tap a vehicle to climb on, tap the ground to drive there, tap his own animal to climb off. Friends come along if there
-are seats, and the others follow on foot. A little car (Cozy Village), a train with wagons, a big dinosaur to ride
+are seats, and the others follow on foot. A little car (Cozy Village), a train with wagons (Night Carnival), a big dinosaur to ride
 (Dino Valley) and the sailboat (Sunny Beach). They stay where he left them; Tidy up sends them home and the round arrow
 undoes that. Code: `World/Mounts.swift` (the shapes and seats) and `World/Riding.swift` (driving).
 
