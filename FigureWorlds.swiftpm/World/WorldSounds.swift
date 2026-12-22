@@ -6,8 +6,8 @@ import UIKit
 /// (world_splash.m4a, world_quack.m4a). They only play after a tap, and the speaker button
 /// turns them off together with the Figure Shelf action sounds.
 ///
-/// Forest Pond and Dino Valley also have a very quiet background sound (amb_<place>.m4a, a
-/// seamless 20 s loop) that fades in slowly. The speaker button and the silent switch stop it.
+/// Forest Pond, Dino Valley and Sunny Beach also have a very quiet background sound
+/// (amb_<place>.m4a, a seamless 20 s loop) that fades in slowly, and so does rain (amb_rain.m4a). The speaker button and the silent switch stop it.
 final class WorldSounds {
     static let shared = WorldSounds()
 
@@ -48,30 +48,35 @@ final class WorldSounds {
     var place: SceneKind? {
         didSet { if place != oldValue { updateAmbience() } }
     }
+    /// Soft rain is heard instead of the place's own background sound.
+    var raining = false {
+        didSet { if raining != oldValue { updateAmbience() } }
+    }
     private var ambience: AVAudioPlayer?
-    private var ambiencePlace: SceneKind?
+    private var ambienceName: String?
 
     /// Matches the background sound to the place and the speaker button.
     func updateAmbience() {
-        if ambiencePlace != place || !SoundBoard.shared.enabled, let old = ambience {
+        let name = raining ? "amb_rain" : place.map { "amb_" + $0.rawValue }
+        if ambienceName != name || !SoundBoard.shared.enabled, let old = ambience {
             ambience = nil
-            ambiencePlace = nil
+            ambienceName = nil
             old.setVolume(0, fadeDuration: 0.6)
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.65) { old.stop() }
         }
-        guard SoundBoard.shared.enabled, let place else { return }
+        guard SoundBoard.shared.enabled, let name else { return }
         if let ambience {
             if !ambience.isPlaying { ambience.play() }   // back from the background
             return
         }
-        guard let url = Bundle.main.url(forResource: "amb_" + place.rawValue, withExtension: "m4a"),
+        guard let url = Bundle.main.url(forResource: name, withExtension: "m4a"),
               let player = try? AVAudioPlayer(contentsOf: url) else { return }   // most places are silent
         player.numberOfLoops = -1
         player.volume = 0
         player.play()
         player.setVolume(0.8, fadeDuration: 2.5)
         ambience = player
-        ambiencePlace = place
+        ambienceName = name
     }
 
     func play(_ sound: Sound, volume: Float = 0.7) {
@@ -83,6 +88,62 @@ final class WorldSounds {
         node.volume = volume
         node.scheduleBuffer(buffer, at: nil, options: .interrupts)
         node.play()
+    }
+
+    // MARK: - The musical garden
+
+    private var notePlayers: [AVAudioPlayerNode] = []
+    private var nextNote = 0
+    private var notes: [Int: AVAudioPCMBuffer] = [:]
+    /// C D E G A and on: any of these sound nice together.
+    private static let scale: [Double] = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.26, 783.99, 880.00, 1046.5]
+
+    /// One soft note: stones sound like a marimba, flowers like a small bell.
+    func note(_ index: Int, bell: Bool) {
+        guard SoundBoard.shared.enabled else { return }
+        let i = min(max(index, 0), Self.scale.count - 1)
+        let key = bell ? i + 100 : i
+        if notes[key] == nil {
+            let f = Self.scale[i], twoPi = 2 * Double.pi
+            notes[key] = Self.render(bell ? 2.2 : 1.2, format) { t in
+                let attack = min(1, t / 0.006)
+                let end = min(1, max(0, (bell ? 2.2 : 1.2) - t) / 0.1)
+                if bell {
+                    return 0.17 * attack * end * (exp(-t * 2.2) * sin(twoPi * f * t) + 0.3 * exp(-t * 4) * sin(twoPi * f * 2 * t)
+                        + 0.1 * exp(-t * 6) * sin(twoPi * f * 3.01 * t))
+                }
+                return 0.26 * attack * end * (exp(-t * 4.5) * sin(twoPi * f * t) + 0.18 * exp(-t * 14) * sin(twoPi * f * 3.98 * t))
+            }
+        }
+        guard let buffer = notes[key] else { return }
+        if notePlayers.isEmpty {
+            // Their own players, so one note rings on while the next one starts.
+            for _ in 0..<6 {
+                let node = AVAudioPlayerNode()
+                engine.attach(node)
+                engine.connect(node, to: engine.mainMixerNode, format: format)
+                notePlayers.append(node)
+            }
+        }
+        if !engine.isRunning { try? engine.start() }
+        guard engine.isRunning else { return }
+        let node = notePlayers[nextNote]
+        nextNote = (nextNote + 1) % notePlayers.count
+        node.volume = 0.8
+        node.scheduleBuffer(buffer, at: nil, options: .interrupts)
+        node.play()
+    }
+
+    /// One of the action sound files, played quietly (the car starting).
+    private var filePlayer: AVAudioPlayer?
+    func file(_ name: String, volume: Float) {
+        guard SoundBoard.shared.enabled, let url = Bundle.main.url(forResource: name, withExtension: "m4a"),
+              let player = try? AVAudioPlayer(contentsOf: url) else { return }
+        filePlayer?.setVolume(0, fadeDuration: 0.2)
+        player.volume = 0
+        player.play()
+        player.setVolume(volume, fadeDuration: 0.3)
+        filePlayer = player
     }
 
     // MARK: - Making the sounds

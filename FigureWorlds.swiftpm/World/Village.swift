@@ -24,7 +24,15 @@ final class Village {
     var bigHouseIndex: Int?
     var stairs: Stairs?
     /// Which grid cells an animal can stand on, per floor (Navigation.swift). Cleared when a door moves.
-    var navCache: [[Int8]] = [[], []]
+    var navCache: [[Int8]] = [[], [], []]
+    /// The musical garden's flowers and stones (Village+Garden.swift).
+    var pads: [NotePad] = []
+    /// Puddles that show while it rains (WorldSky.swift).
+    var puddles: [Puddle] = []
+    /// The ground, and its own color: snow turns it white.
+    var grounds: [(entity: ModelEntity, hex: UInt32)] = []
+    /// How high the sea is (the beach only).
+    var water: Float?
     /// The big house's walls and windows, so the ones between the camera and the animal can fade.
     var bigWalls: [BigWall] = []
 
@@ -45,6 +53,8 @@ final class Village {
             buildPlayground()
             buildToys()
             buildBigHouse()
+            buildGarden(at: Self.gardenCenter)
+            buildCar(at: [7.0, -3.0], yaw: -2.4, color: 0xF26D6D)
         case .pond:
             buildPond()
         case .snow:
@@ -55,7 +65,10 @@ final class Village {
             buildCarnival()
         case .prehistoric:
             buildPrehistoric()
+        case .beach:
+            buildBeach()
         }
+        placePuddles()
     }
 
     // MARK: - Queries
@@ -73,8 +86,26 @@ final class Village {
         guard obstacles.indices.contains(index) else { return }
         guard obstacles[index].enabled != enabled else { return }
         obstacles[index].enabled = enabled
-        navCache = [[], []]
+        navCache = [[], [], []]
     }
+
+    func moveObstacle(_ index: Int, to p: SIMD2<Float>, enabled: Bool) {
+        guard obstacles.indices.contains(index) else { return }
+        obstacles[index].center = p
+        obstacles[index].enabled = enabled
+        navCache = [[], [], []]
+    }
+
+    /// How high the ground is. Flat everywhere, except the beach that slopes down into the sea.
+    func height(at p: SIMD2<Float>) -> Float {
+        scene == .beach ? Self.beachHeight(p) : 0
+    }
+
+    /// The floor's height at a spot on a floor (1 = upstairs in the big house).
+    func floorY(at p: SIMD2<Float>, level: Int) -> Float {
+        level == 0 ? height(at: p) : Float(level) * Self.floorHeight
+    }
+
 
     /// Moves an animal's spot out of walls and posts and keeps it inside the fence.
     func resolve(_ p: SIMD2<Float>, radius: Float, level: Int = 0) -> SIMD2<Float> {
@@ -197,6 +228,7 @@ final class Village {
     // MARK: - Ground, fence, trees
 
     private func buildGround() {
+        if scene == .beach { return buildSeaFloor() }
         let groundHex: UInt32
         switch scene {
         case .snow: groundHex = 0xEEF4FA
@@ -205,12 +237,14 @@ final class Village {
         case .carnival: groundHex = 0x5F9461
         case .village: groundHex = 0x9BD77A
         case .prehistoric: groundHex = 0xC4A97E
+        case .beach: groundHex = Self.sand
         }
         let grass = ModelEntity(mesh: .generateCylinder(height: 1, radius: 45), materials: [Self.mat(groundHex)])
         grass.position = [0, -0.5, 0]
         root.addChild(grass)
         Self.makeSolid(grass, .generateBox(size: [90, 1, 90]))
         tapTargets[ObjectIdentifier(grass)] = .ground
+        grounds.append((entity: grass, hex: groundHex))
 
         // Soft hills far away, so the edge of the world is never seen.
         let hills: [(Float, Float, Float, UInt32)] = [
@@ -242,21 +276,23 @@ final class Village {
         let inner = r * cos(step / 2)
         for i in 0..<n {
             let a = Float(i) * step
+            // The beach is open to the sea: no fence there, only the soft wall that keeps toys in.
+            let dry = scene != .beach || cos(a + step / 2) > 0.06
             let post = ModelEntity(mesh: postMesh, materials: [wood])
             post.position = [r * sin(a), 0.45, r * cos(a)]
-            root.addChild(post)
+            if dry { root.addChild(post) }
 
             let mid = a + step / 2
             let c = SIMD3<Float>(inner * sin(mid), 0, inner * cos(mid))
-            for y: Float in [0.35, 0.7] {
+            for y: Float in dry ? [0.35, 0.7] : [] {
                 let rail = box([segment + 0.05, 0.09, 0.05], 0xD9AE7E, at: [c.x, y, c.z], corner: 0.01, in: root)
                 rail.orientation = rotY(mid)
             }
             // An invisible wall so balls stay in.
             let wall = Entity()
-            wall.position = [c.x, 0.7, c.z]
+            wall.position = [c.x, dry ? 0.7 : -1.5, c.z]
             wall.orientation = rotY(mid)
-            Self.makeSolid(wall, .generateBox(size: [segment + 0.1, 1.4, 0.3]))
+            Self.makeSolid(wall, .generateBox(size: [segment + 0.1, dry ? 1.4 : 7, 0.3]))
             root.addChild(wall)
         }
     }
@@ -557,16 +593,19 @@ final class Village {
 
     private func buildPlayground() {
         buildSwing(at: [11.5, -2.5])
+        // Two more swings, so friends can swing too.
+        buildSwing(id: "swing1", at: [12.4, -5.6], color: 0x5DA9E9)
+        buildSwing(id: "swing2", at: [11.9, 0.5], color: 0x7FD8BE)
         buildSlide(at: [12.5, 3.8])
         buildMerry(at: [8.0, 8.6])
     }
 
-    func buildSwing(at p: SIMD2<Float>) {
+    func buildSwing(id: String = "swing", at p: SIMD2<Float>, color: UInt32 = 0xE94F64) {
         let layout = Layout(origin: p, yaw: yawFacing(from: p, to: .zero))
         let g = group(layout)
-        let sw = Interactive(id: "swing", kind: .swing, center: p)
+        let sw = Interactive(id: id, kind: .swing, center: p)
         sw.spots = [layout.world([0, 1.25])]
-        let red: UInt32 = 0xE94F64
+        let red = color
         var frame: [ModelEntity] = []
         for x: Float in [-1.2, 1.2] {
             for s: Float in [-1, 1] {

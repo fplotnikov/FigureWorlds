@@ -18,8 +18,8 @@ Design doc: https://claude.ai/artifact/NAFhLifw7Bw6omjye7hXfU
 
 ## The map
 
-The map button (top left) opens six big picture buttons: the Cozy Village 🏡, Forest Pond 🦆,
-Snowy Hill ⛄, Robot Workshop 🤖, Night Carnival 🎠 and Dino Valley 🌋. Tap one to go there; tap outside to close. All of them are open from the start. Each
+The map button (top left) opens seven big picture buttons: the Cozy Village 🏡, Forest Pond 🦆,
+Snowy Hill ⛄, Robot Workshop 🤖, Night Carnival 🎠, Dino Valley 🌋 and Sunny Beach 🏖️. Tap one to go there; tap outside to close. All of them are open from the start. Each
 place remembers where its toys were left, and the app opens in the last place he visited.
 
 ## Forest Pond
@@ -80,6 +80,42 @@ would hide the animal, and it never goes outside the fence.
 | Also | Rocky ground, boulders, palm trees, ferns and bushes; boulders and palms block the way like trees elsewhere |
 
 All of it is built from simple shapes in code (`World/Village+Prehistoric.swift`), so the place adds almost nothing to the app size.
+
+## Sunny Beach
+
+| Thing | What happens |
+|---|---|
+| Sea | Walk in down the sloping sand. Under water the animals swim or sink softly to the floor; nobody can drown or get stuck. Sea species swim above the floor |
+| Reef | Clams that open, bubbles, five schools of fish, corals, seaweed and a rock arch |
+| Sailboat | Sail anywhere on the sea; a tap on the land brings everyone back to the shore |
+| Beach | Sandcastle that grows with each tap, crabs that hop, loungers, swings, shells and beach balls |
+
+The beach is the only place where the ground is not flat (`Village.floorY(at:)`). All of it is code (`World/Village+Beach.swift`).
+
+## Rides
+
+Tap a vehicle to climb on, tap the ground to drive there, tap his own animal to climb off. Friends come along if there
+are seats, and the others follow on foot. A little car (Cozy Village), a train with wagons (Night Carnival), a big dinosaur to ride
+(Dino Valley) and the sailboat (Sunny Beach). They stay where he left them; Tidy up sends them home and the round arrow
+undoes that. Code: `World/Mounts.swift` (the shapes and seats) and `World/Riding.swift` (driving).
+
+## Sky and weather
+
+The cloud and sun button (next to the map) has six pictures: sunny day, sunset, night with stars, rain with puddles,
+snow and a rainbow. Each place remembers its own. The change is a slow 3 s fade. Rain is quiet, with no thunder and no
+lightning; puddles splash when walked through, and snow slowly whitens the ground. Code: `World/WorldSky.swift`.
+`tools/make_weather_sounds.py` makes the quiet rain and sea loops (`amb_rain.m4a`, `amb_beach.m4a`).
+
+## Friends
+
+The animal button's row has a plus: up to four friends. Each has its own look, and the waving hand says goodbye to the
+chosen one (one always stays). They follow, copy his dances and moves, use the swings and loungers, and make room when
+he wants the swing. Code: `World/Friends.swift`.
+
+## Musical garden
+
+In the Cozy Village: flowers and stones that glow and play one soft note when stepped on, by him or a friend. The notes are a
+pentatonic scale, so any order sounds nice. Code: `World/Village+Garden.swift`; the notes are made in `WorldSounds.swift`.
 
 ## How to play
 
@@ -158,7 +194,7 @@ Copies to listen to on the Mac: `dance-music/`.
 
 Forest Pond (`amb_pond.m4a`, birds and water) and Dino Valley (`amb_prehistoric.m4a`, breeze and leaves)
 have a very quiet 20 s loop that fades in over 2.5 s when he is there, also when the app opens there.
-They are the only sounds that start without a tap. The speaker button and the silent switch stop them.
+These, the rain and the Sunny Beach sea are the only sounds that start without a tap. The speaker button and the silent switch stop them.
 `World/WorldSounds.swift` plays them, and the splash and duck files (`world_splash`, `world_quack`).
 
 These, all dance tunes, the moves and the hellos (`sfx_hello_<animal>`) were made

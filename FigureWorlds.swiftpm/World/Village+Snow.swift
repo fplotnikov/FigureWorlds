@@ -45,22 +45,6 @@ extension Village {
             ball.entity.position = [p.x, 0.322, p.y]
             ball.home = ball.entity.transform
         }
-
-        // Falling snow.
-        var flakes: [Entity] = []
-        // Unlit, so they never turn grey in the shade; a touch of blue shows against the white.
-        let mesh = MeshResource.generateSphere(radius: 0.048)
-        // Without tone mapping off they are dimmed to grey.
-        let white = UnlitMaterial(color: UIColor(hex: 0xF4F9FF), applyPostProcessToneMap: false)
-        for i in 0..<80 {
-            let f = ModelEntity(mesh: mesh, materials: [white])
-            let a = Float(i) * 2.399
-            let r = 1 + Float((i * 37) % 80) / 10
-            f.position = [start.x + r * sin(a), Float(i % 11) * 0.5, start.y + r * cos(a)]
-            root.addChild(f)
-            flakes.append(f)
-        }
-        ambient["flakes"] = flakes
     }
 
     // MARK: - The hill and the sled

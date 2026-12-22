@@ -47,6 +47,8 @@ extension Village {
             if i % 2 == 0 { fern(at: p) } else { bush(at: p) }
         }
 
+        buildRidingDino(at: [-3.6, -2.6], yaw: 2.3)
+
         // Palms and pines outside the fence, then the volcano far away.
         ringOfPalms()
         buildVolcano()

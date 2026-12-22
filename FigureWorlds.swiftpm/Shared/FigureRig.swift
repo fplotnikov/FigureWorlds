@@ -43,6 +43,12 @@ final class FigureRig {
     private(set) var walking = false
     /// True while an action (dance, jump...) is playing.
     var isActing: Bool { action != nil }
+    var currentAction: FigureAction? { action }
+    /// Figure Worlds: moves without its own sound (friends copying him share the tune he plays).
+    var quiet = false
+    /// Figure Worlds: figures that stand turned, like their picture, face straight ahead.
+    var headFirst = false
+    var isSwimmer: Bool { currentLook?.animal.isSwimmer ?? false }
 
     func setWalking(_ on: Bool) {
         guard on != walking else { return }
@@ -108,6 +114,7 @@ final class FigureRig {
         action = newAction
         actionTime = 0
         playClip(for: newAction)
+        if quiet { return }
         SoundBoard.shared.play(newAction, vehicle: vehicleKind, animatronic: isAnimatronic,
                                    dinosaur: isDinosaur, flyer: real?.animal == .pteranodon,
                                    swimmer: real?.animal.isSwimmer ?? false, animal: real?.animal, by: self)
@@ -168,12 +175,12 @@ final class FigureRig {
             if actionTime >= duration(of: current) {
                 if keepGoing {
                     actionTime = 0
-                    SoundBoard.shared.play(current, vehicle: vehicleKind, animatronic: isAnimatronic,
+                    if !quiet { SoundBoard.shared.play(current, vehicle: vehicleKind, animatronic: isAnimatronic,
                                    dinosaur: isDinosaur, flyer: real?.animal == .pteranodon,
-                                   swimmer: real?.animal.isSwimmer ?? false, animal: real?.animal, repeating: true, by: self)   // "Again" repeats the sound too
+                                   swimmer: real?.animal.isSwimmer ?? false, animal: real?.animal, repeating: true, by: self) }   // "Again" repeats the sound too
                 } else {
                     action = nil
-                    SoundBoard.shared.play(nil, by: self)
+                    if !quiet { SoundBoard.shared.play(nil, by: self) }
                 }
                 playClip(for: action)
             }
@@ -237,7 +244,8 @@ final class FigureRig {
                 kept.yaw = isAnimatronic ? Self.stepped(target.yaw, step: .pi / 4) : target.yaw
                 kept.y = isAnimatronic ? 0 : target.y
             default:
-                break
+                // Figure Worlds: walk (and ride) head first too.
+                if headFirst || (action == nil && walking) { kept.yaw = -(real?.bodyYaw ?? 0) }
             }
             target = kept
         }

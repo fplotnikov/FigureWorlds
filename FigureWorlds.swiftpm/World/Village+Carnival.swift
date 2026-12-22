@@ -10,9 +10,8 @@ extension Village {
     static let ferrisHub: Float = 3.4
     static let ferrisRadius: Float = 2.6
 
-    func buildCarnival() {
+    func buildCarnival() {   // the stars and the moon are in WorldSky
         start = SIMD2<Float>(0, 5.5)
-        buildSky()
         buildCarousel()
         buildFerris()
         buildLightBoard(at: [5.6, 2.2])
@@ -34,34 +33,14 @@ extension Village {
         for p in inside { tree(at: p, size: 1.0, solid: true) }
         ringOfTrees(snowy: false)
 
+        buildTrain(at: [-7.6, 6.0], yaw: .pi / 2)
+
         // Balls to kick around.
         for (i, b) in [(SIMD2<Float>(-3, 4), UInt32(0xFFD45C)), ([3.2, 4.6], 0xFF8FB1), ([-7, -10], 0x7FD8BE)].enumerated() {
             let ball = makeBall(id: "ball\(i)", radius: 0.3, hex: b.1, kind: .kick, mass: 0.6)
             ball.entity.position = [b.0.x, 0.302, b.0.y]
             ball.home = ball.entity.transform
         }
-    }
-
-    // MARK: - Sky
-
-    private func buildSky() {
-        var seed: UInt32 = 77
-        func rnd() -> Float {
-            seed = seed &* 1_664_525 &+ 1_013_904_223
-            return Float(seed >> 8) / Float(1 << 24)
-        }
-        let mesh = MeshResource.generateSphere(radius: 0.18)
-        let white = UnlitMaterial(color: UIColor(hex: 0xFFF8E0), applyPostProcessToneMap: false)
-        for _ in 0..<70 {
-            let a = rnd() * 2 * .pi
-            let up = 0.25 + rnd() * 0.9
-            let r: Float = 42
-            let star = ModelEntity(mesh: mesh, materials: [white])
-            star.position = [r * cos(up) * sin(a), 6 + r * sin(up) * 0.7, r * cos(up) * cos(a)]
-            star.scale = SIMD3<Float>(repeating: 0.6 + rnd() * 0.9)
-            root.addChild(star)
-        }
-        glow(2.4, 0xFFF4C8, at: [-18, 22, -34], in: root)
     }
 
     // MARK: - Carousel

@@ -19,7 +19,12 @@ final class Walker {
     var walkSpeed: Float = 2.0
     /// 0 = the ground (and downstairs), 1 = upstairs in the big house.
     var level = 0
-    var floorY: Float { Float(level) * Village.floorHeight }
+    var floorY: Float { Float(level) * Village.floorHeight + lift }
+    /// How far the ground here is above or below 0 (the sand under the sea).
+    private var lift: Float = 0
+    /// Sea creatures swim a bit above the sea floor.
+    private var swim: Float = 0
+    private var clock: Float = 0
     private(set) var yaw: Float
     private(set) var velocity: SIMD2<Float> = .zero
     private(set) var arrivedStuck = false
@@ -52,6 +57,8 @@ final class Walker {
         var index = 0
         var t: Float = 0
         var done: (@MainActor () -> Void)?
+        /// The last key ends here, also when this moves (a seat in a wagon).
+        var landing: Entity?
     }
 
     private(set) var ride: Ride?
@@ -82,6 +89,8 @@ final class Walker {
     var isWalking: Bool { goal != nil }
     var isBusy: Bool { script != nil }
     var isRiding: Bool { ride != nil }
+    /// Where the hop it is in the middle of ends.
+    var landing: SIMD2<Float>? { script?.keys.last.map { flat($0.position) } }
 
     // MARK: - Commands
 
@@ -124,6 +133,8 @@ final class Walker {
         onArrive = nil
         faceYaw = nil
         level = 0
+        lift = 0
+        rig.headFirst = false
         velocity = .zero
         self.yaw = yaw
         entity.position = [p.x, 0, p.y]
@@ -156,20 +167,34 @@ final class Walker {
         script = Script(from: entity.position(relativeTo: nil), fromYaw: yaw, keys: keys, done: then)
     }
 
+    /// Hops onto a seat, even while it is moving.
+    func hop(onto seat: Entity, then: (@MainActor () -> Void)? = nil) {
+        let f = seat.orientation(relativeTo: nil).act(SIMD3<Float>(0, 0, 1))
+        hop(to: seat.position(relativeTo: nil), yaw: atan2(f.x, f.z), duration: 0.5, height: 0.5, then: then)
+        script?.landing = seat
+    }
+
     func sit(on anchor: Entity, thing: Interactive) {
+        rig.headFirst = true   // look the way the seat points
         ride = Ride(anchor: anchor, thing: thing)
     }
 
     func leaveRide() -> Ride? {
         let r = ride
         ride = nil
+        rig.headFirst = false
         return r
     }
 
     // MARK: - Every frame
 
-    func update(_ dt: Float, village: Village, avoid other: SIMD2<Float>? = nil) {
+    func update(_ dt: Float, village: Village, avoid others: [(at: SIMD2<Float>, apart: Float)] = []) {
         defer { rig.update(deltaTime: Double(dt)) }
+        clock += dt
+        // Sea creatures leave the ground when the water is deep enough, and bob a little.
+        let deep = ride == nil && lift < -1.3 && rig.isSwimmer
+        swim = ease(swim, deep ? 0.75 + 0.1 * sin(clock * 1.3) : 0, dt * 1.5)
+        rig.root.position.y = swim
 
         if script != nil {
             stepScript(dt)
@@ -225,10 +250,15 @@ final class Walker {
         }
 
         next = village.resolve(next, radius: Self.radius, level: level)
-        if let other {
-            let o = Obstacle(center: other, shape: .circle(radius: Self.radius + 0.36))   // about 1 m apart: the models are wider than the walk circle
+        for other in others {
+            // About 1 m apart: the models are wider than the walk circle.
+            let o = Obstacle(center: other.at, shape: .circle(radius: other.apart))
             next = o.pushOut(next, radius: Self.radius)
         }
+        if !others.isEmpty { next = village.resolve(next, radius: Self.radius, level: level) }
+        // Follow the ground; stepping off something high is a soft drop.
+        let ground = level == 0 ? village.height(at: next) : 0
+        lift += max(-2.5 * dt, min(2.5 * dt, ground - lift))
         velocity = (next - here) / max(dt, 0.0001)
         entity.position = [next.x, floorY, next.y]
         entity.orientation = rotY(yaw)
@@ -264,7 +294,8 @@ final class Walker {
         }
         if s.index >= s.keys.count {
             let last = s.keys[s.keys.count - 1]
-            entity.position = last.position
+            entity.position = s.landing?.position(relativeTo: nil) ?? last.position
+            lift = entity.position.y - Float(level) * Village.floorHeight
             yaw = last.yaw
             entity.orientation = rotY(yaw)
             script = nil
@@ -274,7 +305,8 @@ final class Walker {
         let key = s.keys[s.index]
         let raw = min(1, s.t / max(key.duration, 0.001))
         let u = key.linear ? raw : smoothStep(raw)
-        var p = start + (key.position - start) * u
+        let goal = s.index == s.keys.count - 1 ? s.landing?.position(relativeTo: nil) ?? key.position : key.position
+        var p = start + (goal - start) * u
         p.y += key.hop * sin(.pi * u)
         entity.position = p
         yaw = startYaw + angleDiff(key.yaw, startYaw) * u
