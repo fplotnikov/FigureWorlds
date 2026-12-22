@@ -62,6 +62,7 @@ extension Village {
             mushroom(id: "mushroom\(i)", at: p, size: 1 - Float(i) * 0.12, cap: [0xE94F64, 0xFF8FB1, 0xFFD45C][i])
         }
         buildSwing(at: [-12, -1])
+        buildSwing(id: "swing1", at: [-12.2, 2.1], color: 0x5DA9E9)   // for a friend
         buildPicnic(at: [5.5, 9.5])
 
         // Trees: some inside to walk around, a ring outside.
@@ -400,6 +401,7 @@ extension Village {
         ambientTime += dt
         let t = ambientTime
         updateSmoke(t)
+        updateSea(dt, t)
         if let flies = ambient["butterflies"], let homes = ambient["butterflyHomes"] {
             for (i, b) in flies.enumerated() {
                 let home = homes[i % homes.count].position
@@ -437,19 +439,6 @@ extension Village {
             } else {
                 fish.isEnabled = false
                 splash.isEnabled = false
-            }
-        }
-        if let flakes = ambient["flakes"] {
-            for (i, f) in flakes.enumerated() {
-                var p = f.position
-                p.y -= dt * (0.5 + Float(i % 5) * 0.08)
-                p.x += dt * 0.15 * sin(t * 0.7 + Float(i))
-                if p.y < 0 || abs(p.x - near.x) > 9 || abs(p.z - near.z) > 9 {
-                    let a = Float(i) * 2.399
-                    let r = 1 + Float((i * 37) % 80) / 10
-                    p = SIMD3<Float>(near.x + r * sin(a + t), 5.5 + Float(i % 7) * 0.2, near.z + r * cos(a + t))
-                }
-                f.position = p
             }
         }
     }

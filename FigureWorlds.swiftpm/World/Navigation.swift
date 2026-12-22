@@ -65,13 +65,22 @@ extension Village {
         }
     }
 
+    /// The extra "floor" for wide things (the car, the train, the big dinosaur): the ground, but
+    /// with more room round everything and no going into houses.
+    static let wideLevel = 2
+
     /// Can an animal stand here without touching anything?
-    func isFree(_ p: SIMD2<Float>, level: Int) -> Bool {
+    func isFree(_ p: SIMD2<Float>, level: Int, radius: Float? = nil) -> Bool {
+        if level == Self.wideLevel {
+            return simd_length(p) < Self.walkRadius - 0.8 && height(at: p) > -0.3
+                && !houses.contains { $0.contains(p, margin: 0.9) }
+                && isFree(p, level: 0, radius: 0.95)
+        }
         if simd_length(p) > Self.walkRadius - 0.05 { return false }
         if level > 0 {
             guard let big = bigHouse, big.contains(p, margin: -0.2) else { return false }
         }
-        let r = Walker.radius + 0.04
+        let r = radius ?? Walker.radius + 0.04
         for o in obstacles where o.enabled && o.level == level {
             if simd_distance_squared(o.pushOut(p, radius: r), p) > 1e-6 { return false }
         }

@@ -5,7 +5,7 @@ import UIKit
 
 /// The places he can go. All are open from the start; the map button jumps to any of them.
 enum SceneKind: String, CaseIterable, Identifiable {
-    case village, pond, snow, workshop, carnival, prehistoric
+    case village, pond, snow, workshop, carnival, prehistoric, beach
     var id: String { rawValue }
 
     /// The picture on the map button (no text to read).
@@ -17,6 +17,7 @@ enum SceneKind: String, CaseIterable, Identifiable {
         case .workshop: "🤖"
         case .carnival: "🎠"
         case .prehistoric: "🌋"
+        case .beach: "🏖️"
         }
     }
 
@@ -28,6 +29,7 @@ enum SceneKind: String, CaseIterable, Identifiable {
         case .workshop: "Robot Workshop"
         case .carnival: "Night Carnival"
         case .prehistoric: "Dino Valley"
+        case .beach: "Sunny Beach"
         }
     }
 
@@ -39,6 +41,7 @@ enum SceneKind: String, CaseIterable, Identifiable {
         case .workshop: 0xFFE3C4
         case .carnival: 0x2B3263
         case .prehistoric: 0xF6DDBE
+        case .beach: 0xB5E4FA
         }
     }
 
@@ -209,12 +212,16 @@ final class Interactive {
         case conveyor, crane, marbleRun, robot, gears, bigButton
         // Night Carnival
         case ferris, lightButton, popcorn
+        // Things he steers himself (Mounts.swift)
+        case mount
+        // Sunny Beach
+        case clam, bubbles, fish, crab, sandcastle
     }
 
     let id: String
     let kind: Kind
     /// Its middle on the ground; the animal faces it when using it.
-    let center: SIMD2<Float>
+    var center: SIMD2<Float>
     /// Which floor it is on (1 = upstairs in the big house).
     var level = 0
     /// Used from where the animal stands, without walking over (ducks and frogs on the water).
@@ -251,6 +258,8 @@ final class Interactive {
     var floatY: Float = 0.04
     /// Extra numbers some things need (gear sizes, a light's color...).
     var numbers: [Float] = []
+    /// The car, train, boat or dinosaur this is.
+    var mount: Mount?
 
     init(id: String, kind: Kind, center: SIMD2<Float>) {
         self.id = id
@@ -303,6 +312,8 @@ enum TapTarget {
     case stairs
     case prop(Prop)
     case use(Interactive)
+    /// A flower or stone in the musical garden.
+    case pad(NotePad)
 }
 
 // MARK: - Saving the world as it was left
@@ -314,6 +325,8 @@ struct WorldSave: Codable {
     }
     var props: [String: Item] = [:]
     var toggles: [String: Bool] = [:]
+    /// Where the car, train, boat or dinosaur waits: x, z and the way it points.
+    var mounts: [String: [Float]]? = nil
 }
 
 enum WorldStore {

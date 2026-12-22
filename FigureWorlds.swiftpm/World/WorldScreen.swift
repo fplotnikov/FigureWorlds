@@ -4,22 +4,38 @@ import SwiftUI
 /// Nothing is locked, nothing to read, nothing to finish.
 struct WorldScreen: View {
     @StateObject private var me = ShelfState(storageKey: "figureWorlds.look")
-    @StateObject private var friend = ShelfState(storageKey: "figureWorlds.friend", defaultLook: WorldScreen.friendStart)
+    // Up to four friends. A look is kept when a friend goes home, for the next time.
+    @StateObject private var friend0 = ShelfState(storageKey: "figureWorlds.friend", defaultLook: WorldScreen.start(.fox))
+    @StateObject private var friend1 = ShelfState(storageKey: "figureWorlds.friend2", defaultLook: WorldScreen.start(.kitty))
+    @StateObject private var friend2 = ShelfState(storageKey: "figureWorlds.friend3", defaultLook: WorldScreen.start(.penguin))
+    @StateObject private var friend3 = ShelfState(storageKey: "figureWorlds.friend4", defaultLook: WorldScreen.start(.koala))
+    /// Which of the four are here now ("0" or "0,2").
+    @AppStorage("figureWorlds.friends") private var here = "0"
     @StateObject private var controls = WorldControls()
     @State private var showCharacters = false
     @State private var showActions = false
     @State private var showMap = false
+    @State private var showSky = false
     @State private var tab: ChooserTab = .animals
 
-    static var friendStart: Look {
+    static func start(_ animal: Animal) -> Look {
         var look = Look()
-        look.animal = .fox
+        look.animal = animal
         return look
+    }
+
+    private var friends: [ShelfState] { [friend0, friend1, friend2, friend3] }
+    private var slots: Set<Int> {
+        let s = Set(here.split(separator: ",").compactMap { Int($0) }.filter { (0..<4).contains($0) })
+        return s.isEmpty ? [0] : s
+    }
+    private var friendLooks: [Int: Look] {
+        Dictionary(uniqueKeysWithValues: slots.map { ($0, friends[$0].look) })
     }
 
     var body: some View {
         ZStack {
-            WorldView(look: me.look, friendLook: friend.look, actionRequest: me.actionRequest,
+            WorldView(look: me.look, friendLooks: friendLooks, actionRequest: me.actionRequest,
                       keepGoing: me.keepGoing, controls: controls)
                 .ignoresSafeArea()
 
@@ -29,8 +45,19 @@ struct WorldScreen: View {
                         SoundBoard.shared.ui(showMap ? .tick : .wisp)
                         withAnimation(.spring(duration: 0.3)) { showMap.toggle() }
                     }
+                    RoundButton(symbol: "cloud.sun.fill", highlighted: showSky, label: "Sky and weather") {
+                        SoundBoard.shared.ui(.tick)
+                        withAnimation(.easeInOut(duration: 0.25)) { showSky.toggle() }
+                    }
                     Spacer()
                     SoundButton()
+                }
+                if showSky {
+                    SkyPicker(current: controls.mood) { mood in
+                        SoundBoard.shared.ui(.wisp)
+                        controls.pick(mood)
+                    }
+                    .transition(.move(edge: .top).combined(with: .opacity))
                 }
                 Spacer()
                 if showActions {
@@ -73,7 +100,9 @@ struct WorldScreen: View {
             }
         }
         .sheet(isPresented: $showCharacters) {
-            CharacterSheet(me: me, friend: friend, tab: $tab)
+            CharacterSheet(me: me, friends: friends, here: Binding(get: { slots }, set: { new in
+                here = new.sorted().map(String.init).joined(separator: ",")
+            }), tab: $tab)
         }
         .onChange(of: showCharacters) { _, open in
             controls.chooserOpen = open
@@ -106,6 +135,8 @@ struct MapPicker: View {
             ViewThatFits {
                 HStack(spacing: 18) { tiles }
                 VStack(spacing: 18) { tiles }
+                LazyVGrid(columns: Array(repeating: GridItem(.fixed(120), spacing: 18), count: 4), spacing: 18) { tiles }
+                    .frame(width: 534)
                 // Smaller screens: two columns.
                 LazyVGrid(columns: [GridItem(.fixed(120), spacing: 18), GridItem(.fixed(120), spacing: 18)], spacing: 18) { tiles }
             }
@@ -181,20 +212,46 @@ struct CharacterButton: View {
     }
 }
 
-/// The Figure Shelf chooser, for his animal or for the friend.
+/// The Figure Shelf chooser, for his animal or for one of the friends. The plus invites another friend.
 struct CharacterSheet: View {
     @ObservedObject var me: ShelfState
-    @ObservedObject var friend: ShelfState
+    let friends: [ShelfState]
+    @Binding var here: Set<Int>
     @Binding var tab: ChooserTab
-    @State private var forFriend = false
+    /// Whose look is being changed: nil is his own.
+    @State private var who: Int?
     @Environment(\.dismiss) private var dismiss
+    /// With several friends the buttons get narrower, so the plus and the waving hand stay on the screen.
+    private var narrow: Bool { here.count > 1 }
 
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 10) {
-                whoButton(me.look.animal, friend: false, selected: !forFriend, label: "My animal") { forFriend = false }
-                whoButton(friend.look.animal, friend: true, selected: forFriend, label: "Friend") { forFriend = true }
-                Spacer()
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: narrow ? 6 : 10) {
+                        whoButton(me.look.animal, friend: false, selected: who == nil, label: "My animal") { who = nil }
+                        ForEach(here.sorted(), id: \.self) { i in
+                            FriendTile(state: friends[i]) { animal in
+                                whoButton(animal, friend: true, selected: who == i, label: "Friend") { who = i }
+                            }
+                        }
+                        if here.count < friends.count {
+                            smallButton("plus", label: "Invite a friend") {
+                                guard let i = friends.indices.first(where: { !here.contains($0) }) else { return }
+                                SoundBoard.shared.ui(.plop)
+                                withAnimation(.easeInOut(duration: 0.25)) { here.insert(i); who = i }
+                            }
+                        }
+                        if let i = who, here.count > 1 {
+                            smallButton(nil, label: "Say goodbye") {
+                                SoundBoard.shared.ui(.wisp)
+                                withAnimation(.easeInOut(duration: 0.25)) { here.remove(i); who = nil }
+                            }
+                        }
+                    }
+                    .padding(.vertical, 3)
+                    .padding(.horizontal, 2)
+                }
                 Button { dismiss() } label: {
                     Image(systemName: "checkmark")
                         .font(.title3.weight(.bold))
@@ -208,8 +265,8 @@ struct CharacterSheet: View {
             .padding(.horizontal, 16)
             .padding(.top, 16)
             ScrollView {
-                if forFriend {
-                    ChooserPanel(state: friend, tab: $tab)
+                if let i = who {
+                    ChooserPanel(state: friends[i], tab: $tab)
                 } else {
                     ChooserPanel(state: me, tab: $tab)
                 }
@@ -219,10 +276,24 @@ struct CharacterSheet: View {
         .presentationDetents([.medium, .large])
     }
 
+    /// The plus, or the waving hand (no symbol).
+    private func smallButton(_ symbol: String?, label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Group {
+                if let symbol { Image(systemName: symbol).font(.title2.weight(.bold)) } else { Text("👋").font(.system(size: 28)) }
+            }
+            .frame(width: narrow ? 45 : 58, height: 58)
+            .background(Capsule().fill(Palette.tile))
+            .foregroundStyle(Palette.ink)
+        }
+        .buttonStyle(SoftPressStyle())
+        .accessibilityLabel(label)
+    }
+
     private func whoButton(_ animal: Animal, friend: Bool, selected: Bool, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 2) {
-                if friend { Text("🤝") }
+                if friend && !narrow { Text("🤝") }
                 // Animals without an emoji show their little rendered picture.
                 if let emoji = animal.emoji {
                     Text(emoji)
@@ -233,7 +304,7 @@ struct CharacterSheet: View {
                 }
             }
                 .font(.system(size: 30))
-                .frame(width: 92, height: 58)
+                .frame(width: narrow ? 45 : 92, height: 58)
                 .background(RoundedRectangle(cornerRadius: 18, style: .continuous)
                     .fill(selected ? Palette.selected.opacity(0.22) : Palette.tile))
                 .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
@@ -243,4 +314,12 @@ struct CharacterSheet: View {
         .accessibilityLabel(label)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
+}
+
+/// Watches one friend's look, so the button in the row shows the new animal at once.
+private struct FriendTile<Content: View>: View {
+    @ObservedObject var state: ShelfState
+    @ViewBuilder let content: (Animal) -> Content
+
+    var body: some View { content(state.look.animal) }
 }
