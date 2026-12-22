@@ -27,11 +27,11 @@ final class SoundBoard {
         try? AVAudioSession.sharedInstance().setActive(true)
         let vehicles = ["car", "truck", "bike", "snow", "digger", "jet", "plane", "heli", "boat",
                         "train", "sub", "tractor", "bus", "forklift", "cable", "rover", "airship"].map { "run_" + $0 }
-        let servos = ["dance", "jump", "run", "wave", "spin"].map { "anim_" + $0 }
-        let dinos = ["dance", "jump", "run", "wave", "fly"].map { "dino_" + $0 }
+        let servos = ["dance", "jump", "run", "spin"].map { "anim_" + $0 }
+        let dinos = ["dance", "jump", "run", "fly"].map { "dino_" + $0 }
         let places = ["village", "pond", "snow", "workshop", "carnival", "prehistoric"].map { "dance_" + $0 }   // Figure Worlds
-        let seas = ["jump", "run", "wave"].map { "sea_" + $0 }            // Figure Shelf models/new10dino/make_sea_sounds.py
-        for name in ["dance", "jump", "run", "spin", "wave", "pop"] + vehicles + servos + dinos + places + seas {
+        let seas = ["jump", "run"].map { "sea_" + $0 }            // Figure Shelf models/new10dino/make_sea_sounds.py
+        for name in ["dance", "jump", "run", "spin", "pop"] + vehicles + servos + dinos + places + seas {
             guard let url = Bundle.main.url(forResource: "sfx_" + name, withExtension: "m4a"),
                   let player = try? AVAudioPlayer(contentsOf: url) else { continue }
             player.prepareToPlay()
@@ -40,16 +40,15 @@ final class SoundBoard {
     }
 
     /// Starts the sound for an action from the beginning (nil just fades out what plays).
-    /// `animal`: who waves; every animal has its own soft hello, creatures and robots share one each.
     /// `repeating`: "Again" is repeating the move, so a long dance tune keeps going.
     /// `vehicle`: robots run as a vehicle, with its own soft engine sound.
     /// `animatronic`: servo clicks (and a calliope for dance) instead of the soft sounds.
-    /// `dinosaur`: a soft "rawr" for dance and wave, padded footsteps for run;
+    /// `dinosaur`: a soft "rawr" for dance, padded footsteps for run;
     /// `flyer` (Pteranodon) whooshes its wings on run instead; `swimmer` (the sea reptiles and
     /// Megalodon) gets gentle water swishes and splashes instead of the rawr and footsteps.
     func play(_ action: FigureAction?, vehicle: String? = nil, animatronic: Bool = false,
               dinosaur: Bool = false, flyer: Bool = false, swimmer: Bool = false,
-              animal: Animal? = nil, repeating: Bool = false, by figure: AnyObject? = nil) {
+              repeating: Bool = false, by figure: AnyObject? = nil) {
         guard let action else {
             // The friend finishing a copied dance must not stop the tune he is still dancing to.
             if owner == nil || figure == nil || owner === figure { fadeOutCurrent() }
@@ -67,10 +66,15 @@ final class SoundBoard {
         if action == .dance, !animatronic, !dinosaur, let theme = danceTheme, players["dance_" + theme] != nil {
             name = "dance_" + theme
         }
-        if action == .wave, !animatronic, !dinosaur, let animal {
-            for hello in ["hello_" + animal.rawValue, "hello_" + animal.group.rawValue] where helloPlayer(hello) != nil {
+        // Every figure waves the same way: a calm spoken "Hi!", or a soft two-note chime when the
+        // spoken names are off. "Again" keeps waving without saying it over and over.
+        if action == .wave {
+            if repeating { return }
+            let hello = speaks ? "hello_hi" : "hello_chime"
+            if let player = helloPlayer(hello) {
+                if player === current, player.isPlaying { return }   // a friend waving back at the same moment
+                hushName()
                 name = hello
-                break
             }
         }
         guard let player = players[name] else { fadeOutCurrent(); return }
@@ -89,7 +93,7 @@ final class SoundBoard {
         owner = figure
     }
 
-    /// The hellos are loaded the first time they are needed (there are more than 30).
+    /// The hello is loaded the first time it is needed.
     private func helloPlayer(_ name: String) -> AVAudioPlayer? {
         if let player = players[name] { return player }
         guard let url = Bundle.main.url(forResource: "sfx_" + name, withExtension: "m4a"),
@@ -136,6 +140,10 @@ final class SoundBoard {
 
     /// Spoken names on or off (on unless turned off): the button in the figure chooser (NamesButton).
     static let namesKey = "figureShelf.names"
+    /// Spoken names and the spoken hello: on, and VoiceOver is not already talking.
+    private var speaks: Bool {
+        (UserDefaults.standard.object(forKey: Self.namesKey) as? Bool ?? true) && !UIAccessibility.isVoiceOverRunning
+    }
     private var namePlayer: AVAudioPlayer?
     private var nameTurn = 0
 
@@ -144,8 +152,7 @@ final class SoundBoard {
     /// replaces the name, so names never pile up. Quiet when VoiceOver already reads the names.
     func sayName(of animal: Animal) {
         hushName()
-        guard enabled, UserDefaults.standard.object(forKey: Self.namesKey) as? Bool ?? true,
-              !UIAccessibility.isVoiceOverRunning,
+        guard enabled, speaks,
               let url = Bundle.main.url(forResource: "name_" + animal.rawValue, withExtension: "m4a"),
               let player = try? AVAudioPlayer(contentsOf: url) else { return }
         player.volume = 0.8
