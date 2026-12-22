@@ -1,8 +1,13 @@
 import AVFoundation
+import UIKit
 
 /// Soft sounds for things in the world (bell, splash, door click...). They are made in code
-/// when the app starts, so there are no sound files. They only play after a tap, and the
-/// speaker button turns them off together with the Figure Shelf action sounds.
+/// when the app starts, except the splash and the duck, which are sound files
+/// (world_splash.m4a, world_quack.m4a). They only play after a tap, and the speaker button
+/// turns them off together with the Figure Shelf action sounds.
+///
+/// Forest Pond and Dino Valley also have a very quiet background sound (amb_<place>.m4a, a
+/// seamless 20 s loop) that fades in slowly. The speaker button and the silent switch stop it.
 final class WorldSounds {
     static let shared = WorldSounds()
 
@@ -25,9 +30,48 @@ final class WorldSounds {
             players.append(node)
         }
         for sound in Sound.allCases {
-            buffers[sound] = Self.make(sound, format: format)
+            buffers[sound] = Self.load(sound, format: format) ?? Self.make(sound, format: format)
         }
         try? engine.start()
+        let center = NotificationCenter.default
+        center.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
+            self?.ambience?.pause()
+        }
+        center.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
+            self?.updateAmbience()
+        }
+    }
+
+    // MARK: - Background sound of the place
+
+    /// The place he is in. Changing it fades the old background sound out and the new one in.
+    var place: SceneKind? {
+        didSet { if place != oldValue { updateAmbience() } }
+    }
+    private var ambience: AVAudioPlayer?
+    private var ambiencePlace: SceneKind?
+
+    /// Matches the background sound to the place and the speaker button.
+    func updateAmbience() {
+        if ambiencePlace != place || !SoundBoard.shared.enabled, let old = ambience {
+            ambience = nil
+            ambiencePlace = nil
+            old.setVolume(0, fadeDuration: 0.6)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.65) { old.stop() }
+        }
+        guard SoundBoard.shared.enabled, let place else { return }
+        if let ambience {
+            if !ambience.isPlaying { ambience.play() }   // back from the background
+            return
+        }
+        guard let url = Bundle.main.url(forResource: "amb_" + place.rawValue, withExtension: "m4a"),
+              let player = try? AVAudioPlayer(contentsOf: url) else { return }   // most places are silent
+        player.numberOfLoops = -1
+        player.volume = 0
+        player.play()
+        player.setVolume(0.8, fadeDuration: 2.5)
+        ambience = player
+        ambiencePlace = place
     }
 
     func play(_ sound: Sound, volume: Float = 0.7) {
@@ -42,6 +86,21 @@ final class WorldSounds {
     }
 
     // MARK: - Making the sounds
+
+    /// A sound that comes from a mono 44.1 kHz file; nil for the ones made in code.
+    private static func load(_ sound: Sound, format: AVAudioFormat) -> AVAudioPCMBuffer? {
+        let name: String
+        switch sound {
+        case .splash: name = "world_splash"
+        case .quack: name = "world_quack"
+        default: return nil
+        }
+        guard let url = Bundle.main.url(forResource: name, withExtension: "m4a"),
+              let file = try? AVAudioFile(forReading: url), file.processingFormat == format,
+              let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(file.length)),
+              (try? file.read(into: buffer)) != nil else { return nil }
+        return buffer
+    }
 
     private static func make(_ sound: Sound, format: AVAudioFormat) -> AVAudioPCMBuffer? {
         var seed: UInt32 = 12345

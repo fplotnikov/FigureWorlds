@@ -10,6 +10,8 @@ final class SoundBoard {
 
     private var players: [String: AVAudioPlayer] = [:]
     private var current: AVAudioPlayer?
+    /// Figure Worlds: the figure whose move started `current` (his, or the friend's).
+    private weak var owner: AnyObject?
 
     /// Figure Worlds: the place the animal is in. Dancing plays that place's own little tune
     /// (sfx_dance_<place>.m4a, made by tools/make_dance_music.py).
@@ -37,15 +39,21 @@ final class SoundBoard {
     }
 
     /// Starts the sound for an action from the beginning (nil just fades out what plays).
+    /// `repeating`: "Again" is repeating the move, so a long dance tune keeps going.
     /// `vehicle`: robots run as a vehicle, with its own soft engine sound.
     /// `animatronic`: servo clicks (and a calliope for dance) instead of the soft sounds.
     /// `dinosaur`: a soft "rawr" for dance and wave, padded footsteps for run;
     /// `flyer` (Pteranodon) whooshes its wings on run instead; `swimmer` (the sea reptiles and
     /// Megalodon) gets gentle water swishes and splashes instead of the rawr and footsteps.
     func play(_ action: FigureAction?, vehicle: String? = nil, animatronic: Bool = false,
-              dinosaur: Bool = false, flyer: Bool = false, swimmer: Bool = false) {
-        fadeOutCurrent()
-        guard enabled, let action else { return }
+              dinosaur: Bool = false, flyer: Bool = false, swimmer: Bool = false,
+              repeating: Bool = false, by figure: AnyObject? = nil) {
+        guard let action else {
+            // The friend finishing a copied dance must not stop the tune he is still dancing to.
+            if owner == nil || figure == nil || owner === figure { fadeOutCurrent() }
+            return
+        }
+        guard enabled else { fadeOutCurrent(); return }
         var name = action == .run && vehicle != nil ? "run_" + vehicle!
             : (animatronic ? "anim_" + action.rawValue : action.rawValue)
         if dinosaur {
@@ -57,12 +65,20 @@ final class SoundBoard {
         if action == .dance, !animatronic, !dinosaur, let theme = danceTheme, players["dance_" + theme] != nil {
             name = "dance_" + theme
         }
-        guard let player = players[name] else { return }
+        guard let player = players[name] else { fadeOutCurrent(); return }
+        // "Again": a dance tune longer than the dance (16 s) carries on instead of starting over.
+        // Only dances: a robot's vehicle run is also longer than 4 s but must restart with its move.
+        let isLong = action == .dance && player.duration > action.duration + 1
+        // The friend joining in dances to the tune that is already playing.
+        if repeating || owner !== figure, isLong, player === current, player.isPlaying { return }
+        fadeOutCurrent()
+        player.numberOfLoops = isLong ? -1 : 0
         player.currentTime = 0
         player.volume = 0
         player.play()
         player.setVolume(0.8, fadeDuration: 0.08)
         current = player
+        owner = figure
     }
 
     /// A very quiet pop when something is chosen.

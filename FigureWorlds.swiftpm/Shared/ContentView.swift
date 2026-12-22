@@ -402,6 +402,7 @@ struct SoundButton: View {
         Button {
             soundOn.toggle()
             if soundOn { SoundBoard.shared.ui(.perk) } else { SoundBoard.shared.stopAll() }
+            WorldSounds.shared.updateAmbience()   // Figure Worlds: the place's background sound
         } label: {
             Image(systemName: soundOn ? "speaker.wave.2.fill" : "speaker.slash.fill")
                 .font(.title3.weight(.semibold))
