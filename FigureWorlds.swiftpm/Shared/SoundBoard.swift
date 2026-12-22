@@ -29,7 +29,7 @@ final class SoundBoard {
                         "train", "sub", "tractor", "bus", "forklift", "cable", "rover", "airship"].map { "run_" + $0 }
         let servos = ["dance", "jump", "run", "spin"].map { "anim_" + $0 }
         let dinos = ["dance", "jump", "run", "fly"].map { "dino_" + $0 }
-        let places = ["village", "pond", "snow", "workshop", "carnival", "prehistoric"].map { "dance_" + $0 }   // Figure Worlds
+        let places = ["village", "pond", "snow", "workshop", "carnival", "prehistoric"].map { "dance_" + $0 } + ["jump_moon"]   // Figure Worlds
         let seas = ["jump", "run"].map { "sea_" + $0 }            // Figure Shelf models/new10dino/make_sea_sounds.py
         for name in ["dance", "jump", "run", "spin", "pop"] + vehicles + servos + dinos + places + seas {
             guard let url = Bundle.main.url(forResource: "sfx_" + name, withExtension: "m4a"),
@@ -66,6 +66,8 @@ final class SoundBoard {
         if action == .dance, !animatronic, !dinosaur, let theme = danceTheme, players["dance_" + theme] != nil {
             name = "dance_" + theme
         }
+        // On the Moon everyone jumps once, high and slow, so the sound is one long soft "boing".
+        if action == .jump, let theme = danceTheme, players["jump_" + theme] != nil { name = "jump_" + theme }
         // Every figure waves the same way: a calm spoken "Hi!", or a soft two-note chime when the
         // spoken names are off. "Again" keeps waving without saying it over and over.
         if action == .wave {

@@ -9,6 +9,8 @@ import Foundation
 final class Walker {
     /// Figure Shelf figures are about 20 cm tall; here they are about 80 cm.
     static let scale: Float = 4
+    /// A figure's tap box should not push balls around; it is only for taps. (With an empty mask, taps miss it too.)
+    static let tapOnly = CollisionFilter(group: .default, mask: CollisionGroup(rawValue: 1 << 20))
     /// Footprint on the ground.
     static let radius: Float = 0.32
 
@@ -24,6 +26,9 @@ final class Walker {
     private var lift: Float = 0
     /// Sea creatures swim a bit above the sea floor.
     private var swim: Float = 0
+    /// On the Moon: hops are higher and slower, and walking has a soft bounce.
+    private var floaty = false
+    private var bounce: Float = 0
     private var clock: Float = 0
     private(set) var yaw: Float
     private(set) var velocity: SIMD2<Float> = .zero
@@ -75,8 +80,7 @@ final class Walker {
     init(look: Look, at p: SIMD2<Float>, yaw: Float) {
         self.yaw = yaw
         rig.root.scale = SIMD3<Float>(repeating: Self.scale)
-        // The figure's tap box should not push balls around; it is only for taps.
-        rig.root.collision?.filter = CollisionFilter(group: .default, mask: [])
+        rig.root.collision?.filter = Self.tapOnly
         entity.addChild(rig.root)
         carryAnchor.position = [0, 0.95, 0]
         entity.addChild(carryAnchor)
@@ -155,7 +159,7 @@ final class Walker {
 
     func hop(to p: SIMD3<Float>, yaw: Float, duration: Float = 0.45, height: Float = 0.45,
              then: (@MainActor () -> Void)? = nil) {
-        run([Key(position: p, yaw: yaw, duration: duration, hop: height)], then: then)
+        run([Key(position: p, yaw: yaw, duration: duration * (floaty ? 1.7 : 1), hop: height * (floaty ? 1.6 : 1))], then: then)
     }
 
     func run(_ keys: [Key], then: (@MainActor () -> Void)? = nil) {
@@ -194,7 +198,11 @@ final class Walker {
         // Sea creatures leave the ground when the water is deep enough, and bob a little.
         let deep = ride == nil && lift < -1.3 && rig.isSwimmer
         swim = ease(swim, deep ? 0.75 + 0.1 * sin(clock * 1.3) : 0, dt * 1.5)
-        rig.root.position.y = swim
+        floaty = village.scene == .moon
+        rig.floaty = floaty ? (ride == nil ? 1 : 0.15) : 0
+        bounce = ease(bounce, floaty && isWalking ? 0.13 : 0, dt * 3)
+        rig.root.position.y = swim + bounce * abs(sin(clock * 3.4))
+        carryAnchor.position.y = 0.95 + (floaty ? rig.root.position.y + rig.height * Self.scale : 0)
 
         if script != nil {
             stepScript(dt)

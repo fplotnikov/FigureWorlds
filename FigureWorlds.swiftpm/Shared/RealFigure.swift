@@ -413,10 +413,11 @@ final class RealFigure {
         }
     }
 
-    func play(_ name: String, transition: TimeInterval = 0.25) {
+    func play(_ name: String, transition: TimeInterval = 0.25, speed: Float = 1) {
         guard let clip = clips[name] else { return }
         currentClip = name
-        model.playAnimation(clip, transitionDuration: transition, startsPaused: false)
+        let playing = model.playAnimation(clip, transitionDuration: transition, startsPaused: false)
+        if speed != 1 { playing.speed = speed }
     }
 
     func playIdle(transition: TimeInterval = 0.25) {

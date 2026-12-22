@@ -5,7 +5,7 @@ import UIKit
 
 /// The places he can go. All are open from the start; the map button jumps to any of them.
 enum SceneKind: String, CaseIterable, Identifiable {
-    case village, pond, snow, workshop, carnival, prehistoric, beach
+    case village, pond, snow, workshop, carnival, prehistoric, beach, moon
     var id: String { rawValue }
 
     /// The picture on the map button (no text to read).
@@ -18,6 +18,7 @@ enum SceneKind: String, CaseIterable, Identifiable {
         case .carnival: "🎠"
         case .prehistoric: "🌋"
         case .beach: "🏖️"
+        case .moon: "🚀"
         }
     }
 
@@ -30,6 +31,7 @@ enum SceneKind: String, CaseIterable, Identifiable {
         case .carnival: "Night Carnival"
         case .prehistoric: "Dino Valley"
         case .beach: "Sunny Beach"
+        case .moon: "Quiet Moon"
         }
     }
 
@@ -42,6 +44,7 @@ enum SceneKind: String, CaseIterable, Identifiable {
         case .carnival: 0x2B3263
         case .prehistoric: 0xF6DDBE
         case .beach: 0xB5E4FA
+        case .moon: 0x39406F
         }
     }
 
@@ -216,6 +219,8 @@ final class Interactive {
         case mount
         // Sunny Beach
         case clam, bubbles, fish, crab, sandcastle
+        // Quiet Moon
+        case rocket, bouncer, desk, dish
     }
 
     let id: String

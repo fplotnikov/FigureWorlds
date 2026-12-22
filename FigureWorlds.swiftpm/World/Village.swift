@@ -67,6 +67,8 @@ final class Village {
             buildPrehistoric()
         case .beach:
             buildBeach()
+        case .moon:
+            buildMoon()
         }
         placePuddles()
     }
@@ -96,9 +98,14 @@ final class Village {
         navCache = [[], [], []]
     }
 
-    /// How high the ground is. Flat everywhere, except the beach that slopes down into the sea.
+    /// How high the ground is. Flat, except the beach that slopes down into the sea and the
+    /// Moon's crater rims.
     func height(at p: SIMD2<Float>) -> Float {
-        scene == .beach ? Self.beachHeight(p) : 0
+        switch scene {
+        case .beach: Self.beachHeight(p)
+        case .moon: Self.moonHeight(p)
+        default: 0
+        }
     }
 
     /// The floor's height at a spot on a floor (1 = upstairs in the big house).
@@ -238,6 +245,7 @@ final class Village {
         case .village: groundHex = 0x9BD77A
         case .prehistoric: groundHex = 0xC4A97E
         case .beach: groundHex = Self.sand
+        case .moon: groundHex = Self.moonGround
         }
         let grass = ModelEntity(mesh: .generateCylinder(height: 1, radius: 45), materials: [Self.mat(groundHex)])
         grass.position = [0, -0.5, 0]
@@ -252,14 +260,15 @@ final class Village {
             (-42, 10, 18, 0x8CCB6E), (22, 39, 17, 0x86C766), (-14, 42, 14, 0x93D277), (42, 16, 14, 0x8CCB6E)
         ]
         for (x, z, r, hex) in hills {
-            // Dino Valley: keep the view north open for the volcano.
-            if scene == .prehistoric && z < -30 { continue }
+            // Dino Valley and the Moon: keep the view north open for the volcano and the Earth.
+            if (scene == .prehistoric || scene == .moon) && z < -30 { continue }
             let shade: UInt32
             switch scene {
             case .snow: shade = hex == 0x86C766 ? 0xD9E4EF : 0xE8F0F8
             case .workshop: shade = hex == 0x86C766 ? 0xC9B49A : 0xD8C4A8
             case .carnival: shade = hex == 0x86C766 ? 0x34505A : 0x3E5C62
             case .prehistoric: shade = hex == 0x86C766 ? 0x9C8468 : 0xAE9676
+            case .moon: shade = hex == 0x86C766 ? 0x8B90A8 : 0x9A9FB6
             default: shade = hex
             }
             sphere(r, shade, at: [x, -r * 0.55, z], in: root)
@@ -271,7 +280,8 @@ final class Village {
         let n = 40
         let step = 2 * Float.pi / Float(n)
         let postMesh = MeshResource.generateCylinder(height: 0.9, radius: 0.07)
-        let wood = Self.mat(0xC89B6D)
+        let onMoon = scene == .moon
+        let wood = Self.mat(onMoon ? 0xE4E8F2 : 0xC89B6D)
         let segment = 2 * r * sin(step / 2)
         let inner = r * cos(step / 2)
         for i in 0..<n {
@@ -285,14 +295,16 @@ final class Village {
             let mid = a + step / 2
             let c = SIMD3<Float>(inner * sin(mid), 0, inner * cos(mid))
             for y: Float in dry ? [0.35, 0.7] : [] {
-                let rail = box([segment + 0.05, 0.09, 0.05], 0xD9AE7E, at: [c.x, y, c.z], corner: 0.01, in: root)
+                let rail = box([segment + 0.05, 0.09, 0.05], onMoon ? 0xA9B4DC : 0xD9AE7E, at: [c.x, y, c.z], corner: 0.01, in: root)
                 rail.orientation = rotY(mid)
             }
             // An invisible wall so balls stay in.
             let wall = Entity()
-            wall.position = [c.x, dry ? 0.7 : -1.5, c.z]
+            // (Higher on the Moon, where they fly far.)
+            let height: Float = onMoon ? 7 : dry ? 1.4 : 7
+            wall.position = [c.x, dry ? height / 2 : -1.5, c.z]
             wall.orientation = rotY(mid)
-            Self.makeSolid(wall, .generateBox(size: [segment + 0.1, dry ? 1.4 : 7, 0.3]))
+            Self.makeSolid(wall, .generateBox(size: [segment + 0.1, height, 0.3]))
             root.addChild(wall)
         }
     }

@@ -48,6 +48,10 @@ final class FigureRig {
     var quiet = false
     /// Figure Worlds: figures that stand turned, like their picture, face straight ahead.
     var headFirst = false
+    /// Figure Worlds, on the Moon: one slow, high jump instead of three quick hops (1 is all the way up).
+    var floaty: Float = 0
+    /// How far the jump lifts the figure now.
+    var height: Float { pose.y }
     var isSwimmer: Bool { currentLook?.animal.isSwimmer ?? false }
 
     func setWalking(_ on: Bool) {
@@ -155,7 +159,9 @@ final class FigureRig {
         if action == .run, real.vehicleInfo != nil {
             real.playIdle()          // the robot folds away; the vehicle does the running
         } else if let action, real.hasClip(action.rawValue) {
-            real.play(action.rawValue)
+            // The animals' clip has three hops: slowed down, the first one fills the whole jump.
+            let slow: Float = action == .jump && floaty > 0 ? (isDinosaur ? 0.8 : 1 / 3) : 1
+            real.play(action.rawValue, speed: slow)
         } else if walking {
             real.playLoop("run")
         } else {
@@ -172,6 +178,11 @@ final class FigureRig {
         if let current = action {
             actionTime += dt
             target = targetPose(for: current, at: Float(actionTime))
+            if current == .jump, floaty > 0 {
+                target = targetPose(for: .jump, at: Float(actionTime) / 3)
+                let u = (Float(actionTime) - 0.6) / 1.35
+                target.y = u > 0 && u < 1 ? 0.29 * floaty * 4 * u * (1 - u) : 0
+            }
             if actionTime >= duration(of: current) {
                 if keepGoing {
                     actionTime = 0
@@ -243,6 +254,9 @@ final class FigureRig {
                 // animatronics rotate like a turntable: eight clunky steps
                 kept.yaw = isAnimatronic ? Self.stepped(target.yaw, step: .pi / 4) : target.yaw
                 kept.y = isAnimatronic ? 0 : target.y
+            case .jump where floaty > 0:
+                kept.y = target.y
+                if headFirst { kept.yaw = -(real?.bodyYaw ?? 0) }
             default:
                 // Figure Worlds: walk (and ride) head first too.
                 if headFirst || (action == nil && walking) { kept.yaw = -(real?.bodyYaw ?? 0) }

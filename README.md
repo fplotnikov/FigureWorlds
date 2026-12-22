@@ -18,8 +18,8 @@ Design doc: https://claude.ai/artifact/NAFhLifw7Bw6omjye7hXfU
 
 ## The map
 
-The map button (top left) opens seven big picture buttons: the Cozy Village 🏡, Forest Pond 🦆,
-Snowy Hill ⛄, Robot Workshop 🤖, Night Carnival 🎠, Dino Valley 🌋 and Sunny Beach 🏖️. Tap one to go there; tap outside to close. All of them are open from the start. Each
+The map button (top left) opens eight big picture buttons: the Cozy Village 🏡, Forest Pond 🦆,
+Snowy Hill ⛄, Robot Workshop 🤖, Night Carnival 🎠, Dino Valley 🌋, Sunny Beach 🏖️ and Quiet Moon 🚀. Tap one to go there; tap outside to close. All of them are open from the start. Each
 place remembers where its toys were left, and the app opens in the last place he visited.
 
 ## Forest Pond
@@ -90,13 +90,28 @@ All of it is built from simple shapes in code (`World/Village+Prehistoric.swift`
 | Sailboat | Sail anywhere on the sea; a tap on the land brings everyone back to the shore |
 | Beach | Sandcastle that grows with each tap, crabs that hop, loungers, swings, shells and beach balls |
 
-The beach is the only place where the ground is not flat (`Village.floorY(at:)`). All of it is code (`World/Village+Beach.swift`).
+The beach and the Moon are the only places where the ground is not flat (`Village.floorY(at:)`). All of it is code (`World/Village+Beach.swift`).
+
+## Quiet Moon
+
+| Thing | What happens |
+|---|---|
+| Rocket | Climb in (tap it or its pad): it rises slowly, waits up high, and comes back down to its pad. A tap on the way brings it down gently |
+| Big crater | A round mat in the middle: three slow, high bounces |
+| Small craters | Walk over the rim and in; one has moon rocks to carry and throw |
+| Moon base | A white dome to walk into: a desk where each tap lights a lamp and plays the next note of a small tune, a bed, a lamp |
+| Buggy | Drive it, with up to three friends. It tilts over the crater rims |
+| Dish | Turns to the sky and plays a few notes, and the Earth answers |
+| Singing stones | Six stones, one note each |
+| Swing, benches, three planet balls | As in the other places |
+
+Everything is slower and lighter here: jumps go high and come down softly, with their own quiet sound (`tools/make_moon_sounds.py`). The Earth and stars are in the sky, and the other sky buttons work too. The code is `World/Village+Moon.swift`.
 
 ## Rides
 
 Tap a vehicle to climb on, tap the ground to drive there, tap his own animal to climb off. Friends come along if there
 are seats, and the others follow on foot. A little car (Cozy Village), a train with wagons (Night Carnival), a big dinosaur to ride
-(Dino Valley) and the sailboat (Sunny Beach). They stay where he left them; Tidy up sends them home and the round arrow
+(Dino Valley), the sailboat (Sunny Beach) and the moon buggy (Quiet Moon). They stay where he left them; Tidy up sends them home and the round arrow
 undoes that. Code: `World/Mounts.swift` (the shapes and seats) and `World/Riding.swift` (driving).
 
 ## Sky and weather

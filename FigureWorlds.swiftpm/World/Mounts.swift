@@ -142,8 +142,12 @@ final class Mount {
             entity.position = [position.x, water + 0.03 * sin(bob * 1.5), position.y]
             entity.orientation = rotY(yaw) * rotZ(0.03 * sin(bob * 1.1)) * rotX(0.02 * sin(bob * 1.4))
         } else {
-            entity.position = [position.x, village.height(at: position), position.y]
-            entity.orientation = rotY(yaw)
+            // Over a crater's rim the nose goes up and down again, softly.
+            let ahead = SIMD2<Float>(sin(yaw), cos(yaw)) * 0.8
+            let front = village.height(at: position + ahead), back = village.height(at: position - ahead)
+            let onRims = village.scene == .moon
+            entity.position = [position.x, onRims ? max(village.height(at: position), (front + back) / 2) : village.height(at: position), position.y]
+            entity.orientation = onRims ? rotY(yaw) * rotX(-atan2(front - back, 1.6)) : rotY(yaw)
         }
         for w in wheels { w.orientation = rotX(rolled / wheelRadius) }
         var ahead = position
@@ -254,6 +258,41 @@ extension Village {
         finish(m, taps: t, obstacleRadius: 1.0)
     }
 
+    // MARK: - The moon buggy
+
+    /// Open, with four big round wheels: he drives, one friend sits beside him and two sit behind.
+    func buildBuggy(at p: SIMD2<Float>, yaw: Float) {
+        let m = newMount("buggy", .car, at: p, yaw: yaw)
+        m.speed = 2.9
+        m.radius = 1.0
+        m.wheelRadius = 0.36
+        let e = m.entity
+        let white: UInt32 = 0xF1F3F8, blue: UInt32 = 0x8C9BE8, yellow: UInt32 = 0xFFD98A
+        var t: [ModelEntity] = [
+            box([1.2, 0.14, 2.2], white, at: [0, 0.46, 0], corner: 0.06, in: e),
+            box([1.2, 0.24, 0.4], blue, at: [0, 0.6, 0.92], corner: 0.1, in: e),
+            box([1.15, 0.08, 0.5], yellow, at: [0, 0.57, 0.05], corner: 0.04, in: e),
+            box([1.15, 0.32, 0.08], yellow, at: [0, 0.74, -0.25], corner: 0.04, in: e),
+            box([1.15, 0.08, 0.5], yellow, at: [0, 0.57, -0.7], corner: 0.04, in: e),
+            box([1.15, 0.32, 0.08], yellow, at: [0, 0.74, -1.0], corner: 0.04, in: e),
+            cylinder(h: 0.03, r: 0.16, 0x3B4252, at: [0.3, 0.88, 0.5], rotation: rotX(1.0), in: e),
+            // A little dish on a stick, to the side so it never hides him.
+            cylinder(h: 0.9, r: 0.025, 0xC3CAE0, at: [-0.5, 1.1, 0.92], in: e)
+        ]
+        let bowl = sphere(0.24, white, at: [-0.5, 1.6, 0.92], in: e)
+        bowl.scale = [1, 0.35, 1]
+        t.append(bowl)
+        for x: Float in [-0.4, 0.4] { t.append(glow(0.09, 0xFFF4C2, at: [x, 0.62, 1.13], in: e)) }
+        for x: Float in [-0.78, 0.78] {
+            for z: Float in [-0.78, 0.78] { t.append(wheel(m, at: [x, 0.36, z], r: 0.36, hub: 0xC3CAE0, in: e)) }
+        }
+        m.seat.position = [0.3, 0.61, 0.05]
+        friendSeat(m, at: [-0.3, 0.61, 0.05], in: e)
+        friendSeat(m, at: [0.3, 0.61, -0.7], in: e)
+        friendSeat(m, at: [-0.3, 0.61, -0.7], in: e)
+        finish(m, taps: t, obstacleRadius: 1.05)
+    }
+
     // MARK: - The train
 
     /// A small park train without rails: it goes anywhere, and two wagons follow with friends in.
@@ -357,7 +396,7 @@ extension Village {
         look.animal = .brachiosaurus
         rig.setLook(look)
         rig.root.scale = SIMD3<Float>(repeating: 11)
-        rig.root.collision?.filter = CollisionFilter(group: .default, mask: [])
+        rig.root.collision?.filter = Walker.tapOnly
         m.entity.addChild(rig.root)
         m.rig = rig
         m.seat.position = [0, 1.3, -0.1]

@@ -94,7 +94,7 @@ extension Village {
         }
     }
 
-    private static func bright(_ hex: UInt32) -> UnlitMaterial {
+    static func bright(_ hex: UInt32) -> UnlitMaterial {
         // Halfway to white, so it lights up softly.
         let c = UIColor(hex: hex)
         var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
@@ -103,7 +103,7 @@ extension Village {
         return UnlitMaterial(color: light, applyPostProcessToneMap: false)
     }
 
-    private func add(_ pad: NotePad, taps: [ModelEntity]) {
+    func add(_ pad: NotePad, taps: [ModelEntity]) {
         pad.entity.position = [pad.center.x, 0, pad.center.y]
         pad.shine.isEnabled = false
         pad.entity.addChild(pad.shine)

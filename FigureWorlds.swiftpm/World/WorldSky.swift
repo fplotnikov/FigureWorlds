@@ -46,7 +46,7 @@ extension SceneKind {
     var usualMood: SkyMood {
         switch self {
         case .snow: .snow
-        case .carnival: .stars
+        case .carnival, .moon: .stars
         default: .day
         }
     }
@@ -106,6 +106,9 @@ final class WorldSky {
     private lazy var stars = makeStars()
     private lazy var rainbow = makeRainbow()
     private lazy var haze = makeHaze()
+    /// In the night sky: the moon, or the Earth when he is on the Moon.
+    private let moon = Entity()
+    private lazy var earth = makeEarth()
     private var drops: [ModelEntity] = []
     private var flakes: [ModelEntity] = []
 
@@ -120,6 +123,12 @@ final class WorldSky {
     func set(_ mood: SkyMood, in scene: SceneKind, facing: Float, instant: Bool) {
         self.mood = mood
         self.scene = scene
+        if mood == .stars {
+            let onMoon = scene == .moon
+            if onMoon && earth.parent == nil { stars.addChild(earth) }
+            if earth.parent != nil { earth.isEnabled = onMoon }
+            moon.isEnabled = !onMoon
+        }
         start = shown
         goal = Self.light(mood, scene)
         fade = instant ? 1 : 0
@@ -175,6 +184,10 @@ final class WorldSky {
         // The carnival evening: a soft moonlit fill; the lamps, bulbs and signs do the rest.
         if scene == .carnival && mood == .stars {
             l = Light(sky: rgb(0x2B3263), sun: 1500, fill: 700, fillColor: rgb(0xA9B8FF))
+        }
+        // The Moon: a clear bright light on the grey ground, under a dark sky.
+        if scene == .moon && mood == .stars {
+            l = Light(sky: rgb(0x1E2450), sun: 2300, sunColor: rgb(0xFFF6E6), fill: 700, fillColor: rgb(0xA9B8FF), glow: -0.7)
         }
         return l
     }
@@ -386,10 +399,46 @@ final class WorldSky {
             star.scale = SIMD3<Float>(repeating: 0.5 + 0.8 * (k * 0.5698).truncatingRemainder(dividingBy: 1))
             g.addChild(star)
         }
-        let moon = ModelEntity(mesh: .generateSphere(radius: 3), materials: [Self.plain(0xFFF4C8)])
+        moon.addChild(ModelEntity(mesh: .generateSphere(radius: 3), materials: [Self.plain(0xFFF4C8)]))
         moon.position = Self.spot(-3, 8, 88)
         g.addChild(moon)
         return g
+    }
+
+    /// The Earth as seen from the Moon: big and blue, with green land and soft white clouds.
+    private func makeEarth() -> Entity {
+        let size = CGSize(width: 512, height: 256)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let picture = UIGraphicsImageRenderer(size: size, format: format).image { c in
+            UIColor(hex: 0x4E9BE6).setFill()
+            c.fill(CGRect(origin: .zero, size: size))
+            func blobs(_ hex: UInt32, _ alpha: CGFloat, _ list: [(CGFloat, CGFloat, CGFloat, CGFloat)]) {
+                UIColor(hex: hex).withAlphaComponent(alpha).setFill()
+                for (x, y, w, h) in list {
+                    // Drawn again on both sides, so there is no seam at the back.
+                    for shift: CGFloat in [-512, 0, 512] {
+                        c.cgContext.fillEllipse(in: CGRect(x: x - w / 2 + shift, y: y - h / 2, width: w, height: h))
+                    }
+                }
+            }
+            blobs(0x7CC576, 1, [(60, 84, 74, 50), (92, 104, 46, 40), (110, 160, 44, 70), (124, 140, 46, 36), (196, 78, 90, 44),
+                                (240, 96, 60, 44), (206, 138, 58, 74), (222, 120, 66, 40), (312, 84, 110, 54), (352, 108, 60, 44),
+                                (402, 162, 60, 36), (446, 96, 44, 30), (20, 150, 40, 30)])
+            blobs(0xFFFFFF, 1, [(128, 4, 300, 26), (384, 4, 300, 26), (128, 252, 300, 26), (384, 252, 300, 26)])
+            blobs(0xFFFFFF, 0.8, [(50, 122, 80, 13), (84, 130, 60, 12), (170, 106, 76, 12), (262, 156, 92, 14), (292, 148, 56, 12),
+                                  (372, 74, 84, 12), (430, 128, 78, 13), (150, 190, 90, 13), (340, 198, 96, 13), (224, 56, 80, 11)])
+        }
+        var m = Self.plain(0x4E9BE6)
+        if let image = picture.cgImage,
+           let texture = try? TextureResource(image: image, withName: nil, options: .init(semantic: .color)) {
+            m = UnlitMaterial(applyPostProcessToneMap: false)
+            m.color = .init(tint: .white, texture: .init(texture))
+        }
+        let ball = ModelEntity(mesh: .generateSphere(radius: 4.0), materials: [m])
+        ball.position = Self.spot(5.3, 2.8, 86)
+        ball.orientation = rotZ(0.3) * rotY(2.6)
+        return ball
     }
 
     /// Six soft bands, small enough to see the whole arch on an iPhone held upright.
@@ -496,7 +545,7 @@ extension Village {
             let p = SIMD2<Float>(d * sin(a), d * cos(a))
             let r = 0.5 + rnd() * 0.4
             let clear = isFree(p, level: 0, radius: r * 1.5)
-                && height(at: p) > -0.01 && height(at: p + SIMD2<Float>(0, -1.5)) > -0.01
+                && (scene != .moon || height(at: p) < 0.001) && height(at: p) > -0.01 && height(at: p + SIMD2<Float>(0, -1.5)) > -0.01
                 && !houses.contains { $0.contains(p, margin: 1.2) }
                 && !pads.contains { simd_distance($0.center, p) < 2 }
                 && !puddles.contains { simd_distance($0.center, p) < 2.6 }
