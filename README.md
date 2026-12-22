@@ -141,7 +141,7 @@ pentatonic scale, so any order sounds nice. Code: `World/Village+Garden.swift`; 
   Therizinosaurus, Gallimimus and Dilophosaurus, and the sea species Mosasaur, Elasmosaurus,
   Ichthyosaur and Megalodon. They reuse Figure Shelf's models, rigs and clips; no Meshy credits.
   - **Sea species on land:** they glide just above the ground, playing their swim loop.
-  - **Water sounds:** splashes and swishes (`sfx_sea_*`) instead of footsteps and rawrs.
+  - **Water sounds:** soft glides and water drops (`sfx_sea_*`) instead of footsteps and rawrs.
   - **At the Forest Pond:** when the player's figure is a sea species, the pond stops blocking the
     way (`Village.letSwimmerIn`), so tapping the water sends it swimming in. Tapping the land
     brings it back.
