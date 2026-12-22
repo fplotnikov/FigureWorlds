@@ -210,7 +210,7 @@ the small wave button next to the tick in the figure chooser turn it off, and it
 VoiceOver is on. The voice is "Heart" (`af_heart`) from Kokoro-82M (Apache 2.0), run on the Mac:
 `models/names/generate_heart.py` in the FigureShelf repo. Some dinosaur names have a hand-written pronunciation there.
 A new figure needs its own `name_<rawValue>.m4a`; without it, no name is said.
-Waving says "Hello!" in the same voice (`sfx_hello_heart`), or plays a soft chime (`sfx_hello_chime`) when spoken names are off.
+Waving says "Hi!" in the same voice (`sfx_hello_hi`), or plays a soft chime (`sfx_hello_chime`) when spoken names are off.
 
 In the Simulator, sounds go to the Mac's current sound output (System Settings > Sound > Output);
 if that is a pair of headphones, the Simulator plays there.
