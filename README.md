@@ -243,7 +243,7 @@ if that is a pair of headphones, the Simulator plays there.
 
 ## App Store release (1.1)
 
-- Live: 1.0 (1), https://apps.apple.com/app/id6842160174. Next: version 1.1, build 2, from `FigureWorlds-Xcode/`.
+- Live: 1.1 (2), released Dec 23, 2026, from `FigureWorlds-Xcode/`: https://apps.apple.com/app/id6842160174. Before it: 1.0 (1).
 - Texts: `appstore/listing.md`, `whats-new-1.1.txt`, `review-notes-1.1.txt`. Screenshots: `appstore/screenshots/1.1/`.
 
 ## App Store release (1.0)
