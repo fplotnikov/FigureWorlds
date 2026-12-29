@@ -1,0 +1,4 @@
+A small update for parents.
+
+• New: a small "i" button next to the speaker. Hold it for 3 seconds to see the app version, the privacy policy and support.
+• A short tap on it only shows "Hold for parents", so play is not interrupted.
