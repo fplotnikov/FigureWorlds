@@ -1,4 +1,4 @@
-# Figure Worlds 1.0
+# Figure Worlds
 
 The second toy after Figure Shelf. His Figure Shelf animal walks around a small 3D village
 with a friend animal. Everything is open from the start: no missions, no locks, no scores,
@@ -245,7 +245,7 @@ if that is a pair of headphones, the Simulator plays there.
 
 ## App Store release (1.1.1)
 
-- Live: 1.1 (2), https://apps.apple.com/app/id6842160174. Next: version 1.1.1, build 3, from `FigureWorlds-Xcode/`.
+- Live: 1.1.1 (3), https://apps.apple.com/app/id6842160174. Built from `FigureWorlds-Xcode/`.
 - Only change since 1.1: the parents' "i" button, with the privacy policy and support links.
 - Texts: `appstore/listing.md`, `whats-new-1.1.1.txt`, `review-notes-1.1.1.txt`. The 1.1 pictures stay. Screenshots: `appstore/screenshots/1.1/`.
 
