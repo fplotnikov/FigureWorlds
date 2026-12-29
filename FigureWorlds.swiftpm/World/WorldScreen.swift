@@ -50,6 +50,8 @@ struct WorldScreen: View {
                         withAnimation(.easeInOut(duration: 0.25)) { showSky.toggle() }
                     }
                     Spacer()
+                    // Left of the speaker, so its "Hold for parents" hint stays on the screen.
+                    ParentsButton()
                     SoundButton()
                 }
                 if showSky {

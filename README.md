@@ -184,6 +184,8 @@ pentatonic scale, so any order sounds nice. Code: `World/Village+Garden.swift`; 
 - **Moves button**: dance, jump, run, spin, wave, again.
 - **Sparkles button**: tidy up. Every toy floats back home. The round arrow undoes it.
 - **Speaker** (top right): sounds on/off. Sounds are on by default.
+- **Small "i"** (next to the speaker): for parents. Hold it for 3 seconds for the version, the privacy policy and support;
+  a short tap only shows "Hold for parents".
 - Everything stays where he left it, also after closing the app.
 
 ## Dance music
@@ -262,7 +264,8 @@ if that is a pair of headphones, the Simulator plays there.
   and `appstore/screenshots/ipad` (13", 2064×2752).
 - No tracking and no data collected (`Resources/PrivacyInfo.xcprivacy`). `ITSAppUsesNonExemptEncryption` is NO.
   The privacy and support pages are https://fplotnikov.github.io/figureshelf-web/figureworlds/privacy.html and
-  …/support.html. The app itself shows no links.
+  …/support.html. In the app, both open from the parents' page: hold the small "i" button (top right, next to the
+  speaker) for 3 seconds. Version 1.1 and earlier did not show this button.
 
 ## How to run it
 

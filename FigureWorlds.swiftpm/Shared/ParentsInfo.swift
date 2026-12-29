@@ -101,16 +101,16 @@ struct ParentsSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Figure Shelf").font(.largeTitle.weight(.bold))
+                        Text("Figure Worlds").font(.largeTitle.weight(.bold))
                         Text(version).font(.subheadline).foregroundStyle(Palette.inkDisabled)
                     }
 
-                    Text("A calm toy shelf: pick a figure, change its colours and accessories, and watch it move. In “See in my room” the figure stands on your floor through the camera.")
+                    Text("A calm 3D playground: pick a figure, dress it up, and walk it around eight little worlds. Everything is open from the start, and nothing can go wrong.")
                         .font(.body)
 
                     VStack(alignment: .leading, spacing: 8) {
                         Label("No data collected", systemImage: "hand.raised.fill").font(.headline)
-                        Text("No accounts, ads, tracking or purchases. The camera picture is only used live on this device for the room view; nothing is recorded, saved or sent.")
+                        Text("No accounts, ads, tracking or purchases. The app does not use the camera or the microphone, and nothing is ever sent anywhere.")
                             .font(.subheadline)
                     }
                     .padding(16)
@@ -124,7 +124,7 @@ struct ParentsSheet: View {
 
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Credits").font(.headline)
-                        Text("3D models made with Meshy AI. Sounds made for Figure Worlds, some with Stable Audio 3 by Stability AI, plus a few soft interface sounds from Bencho (bencho.dev). No data collected.")
+                        Text("3D models made with Meshy AI. Sounds made for Figure Worlds, some with Stable Audio 3 by Stability AI, plus a few soft interface sounds from Bencho (bencho.dev). Names spoken by the Kokoro voice model. No data collected.")
                             .font(.subheadline)
                         DisclosureGroup("Sound licence") {
                             Text(SOUND_LICENCE)
