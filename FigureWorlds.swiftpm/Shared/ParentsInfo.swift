@@ -53,7 +53,7 @@ struct ParentsButton: View {
                 if pressing {
                     withAnimation(.linear(duration: Self.holdTime)) { progress = 1 }
                 } else {
-                    if progress < 1 { flashHint() }
+                    if !showSheet { flashHint() }   // progress is already 1 while its ring animates
                     withAnimation(.easeOut(duration: 0.2)) { progress = 0 }
                 }
             }
