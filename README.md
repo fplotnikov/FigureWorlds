@@ -243,10 +243,11 @@ if that is a pair of headphones, the Simulator plays there.
 - `FigureWorlds.swiftpm/Resources/`: the 30 animals from Figure Shelf (models, clips, color textures, pattern position maps, chooser pictures)
   and the action sounds.
 
-## App Store release (1.1)
+## App Store release (1.1.1)
 
-- Live: 1.0 (1), https://apps.apple.com/app/id6842160174. Next: version 1.1, build 2, from `FigureWorlds-Xcode/`.
-- Texts: `appstore/listing.md`, `whats-new-1.1.txt`, `review-notes-1.1.txt`. Screenshots: `appstore/screenshots/1.1/`.
+- Live: 1.1 (2), https://apps.apple.com/app/id6842160174. Next: version 1.1.1, build 3, from `FigureWorlds-Xcode/`.
+- Only change since 1.1: the parents' "i" button, with the privacy policy and support links.
+- Texts: `appstore/listing.md`, `whats-new-1.1.1.txt`, `review-notes-1.1.1.txt`. The 1.1 pictures stay. Screenshots: `appstore/screenshots/1.1/`.
 
 ## App Store release (1.0)
 

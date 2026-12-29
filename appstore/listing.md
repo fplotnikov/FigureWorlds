@@ -1,4 +1,4 @@
-# Figure Worlds: App Store listing (1.1)
+# Figure Worlds: App Store listing (1.1.1)
 
 **App name (30 max):** Figure Worlds
 **Subtitle (30 max):** Walk your toys around worlds

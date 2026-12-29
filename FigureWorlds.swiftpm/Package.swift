@@ -17,8 +17,8 @@ let package = Package(
             targets: ["AppModule"],
             bundleIdentifier: "app.figureshelf.FigureWorlds",
             teamIdentifier: "B6LBNVRNQ4",
-            displayVersion: "1.1",
-            bundleVersion: "2",
+            displayVersion: "1.1.1",
+            bundleVersion: "3",
             appIcon: .asset("AppIcon"),
             accentColor: .presetColor(.green),
             supportedDeviceFamilies: [
